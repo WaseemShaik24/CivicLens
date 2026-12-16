@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- WebApp-Matched Dark Slate Palette -->
+    <color name="primary">#2563EB</color>
+    <color name="primary_variant">#0F172A</color>
+    <color name="secondary">#0D9488</color>
+    <color name="secondary_variant">#0F766E</color>
+    <color name="accent">#38BDF8</color>
+
+    <!-- Backgrounds & Surfaces (Matches styles.css) -->
+    <color name="bg_light">#0F172A</color>
+    <color name="surface_card">#1E293B</color>
+    <color name="surface_dark">#0F172A</color>
+    <color name="surface_elevated">#263348</color>
+
+    <!-- Severity Badges -->
+    <color name="severity_low">#10B981</color>
+    <color name="severity_medium">#F59E0B</color>
+    <color name="severity_high">#F97316</color>
+    <color name="severity_critical">#EF4444</color>
+
+    <!-- Status Badges -->
+    <color name="status_filed">#3B82F6</color>
+    <color name="status_under_review">#8B5CF6</color>
+    <color name="status_scheduled">#F59E0B</color>
+    <color name="status_resolved">#10B981</color>
+
+    <!-- Text Colors -->
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#CBD5E1</color>
+    <color name="text_muted">#94A3B8</color>
+    <color name="text_white">#FFFFFF</color>
+
+    <!-- Borders & Dividers -->
+    <color name="border_light">#334155</color>
+    <color name="ripple_light">#3338BDF8</color>
+</resources>

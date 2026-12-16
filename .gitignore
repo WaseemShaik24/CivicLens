@@ -1,0 +1,31 @@
+node_modules/
+WebApp/Backend/node_modules/
+.env
+.env.*
+WebApp/.env
+WebApp/.env.*
+!WebApp/.env.example
+*.log
+dist/
+MobileApp/build/
+MobileApp/app/build/
+MobileApp/.gradle/
+MobileApp/local.properties
+MobileApp/app/src/main/res/values/google_maps_api.xml
+MobileApp/app/google-services.json
+WebApp/Database/users.json
+WebApp/Database/reports.json
+WebApp/Database/firebase-service-account.json
+MobileApp/node_modules/
+MobileApp/.expo/
+test-reports/
+*.xlsx
+!Vulnerability Testing/Vulnerability_Test_Report.xlsx
+!Selenium Testing/reports/Selenium_Test_Report.xlsx
+!Appium Testing/reports/Appium_Test_Report.xlsx
+!Load Testing/reports/Load_Test_Report.xlsx
+!Load Testing/logs/k6-console.log
+!Appium Testing/logs/*.log
+WebApp/.firebase/
+WebApp/Frontend/uploads/*.png
+Load Testing/logs/k6-raw.json

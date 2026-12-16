@@ -1,0 +1,21 @@
+{
+  "workloadName": "CivicLens 100-VU Sustained Backend Load Test",
+  "stages": [
+    { "name": "ramp_up", "duration": "15s", "target": 100 },
+    { "name": "sustained_load", "duration": "60s", "target": 100 },
+    { "name": "ramp_down", "duration": "10s", "target": 0 }
+  ],
+  "thinkTimeSeconds": 0.5,
+  "endpoints": [
+    { "key": "rates", "name": "GET /api/rates", "method": "GET", "path": "/api/rates", "auth": "Public", "weightPct": 15 },
+    { "key": "reports", "name": "GET /api/reports", "method": "GET", "path": "/api/reports", "auth": "Public", "weightPct": 25 },
+    { "key": "analytics", "name": "GET /api/analytics", "method": "GET", "path": "/api/analytics", "auth": "Public", "weightPct": 15 },
+    { "key": "comm_lb", "name": "GET /api/community/leaderboard", "method": "GET", "path": "/api/community/leaderboard", "auth": "Public", "weightPct": 10 },
+    { "key": "fixer_lb", "name": "GET /api/fixer/leaderboard", "method": "GET", "path": "/api/fixer/leaderboard", "auth": "Public", "weightPct": 10 },
+    { "key": "profile", "name": "GET /api/auth/profile", "method": "GET", "path": "/api/auth/profile", "auth": "Citizen Bearer", "weightPct": 10 },
+    { "key": "fixer_bal", "name": "GET /api/auth/fixer-balance", "method": "GET", "path": "/api/auth/fixer-balance", "auth": "Fixer Bearer", "weightPct": 5 },
+    { "key": "index", "name": "GET /index.html", "method": "GET", "path": "/index.html", "auth": "Public", "weightPct": 5 },
+    { "key": "image", "name": "GET /uploads/... (Image)", "method": "GET", "path": "/uploads/...", "auth": "Public", "weightPct": 3 },
+    { "key": "comment", "name": "POST /api/reports/:id/comments", "method": "POST", "path": "/api/reports/:id/comments", "auth": "Citizen Bearer (30/min)", "weightPct": 2 }
+  ]
+}

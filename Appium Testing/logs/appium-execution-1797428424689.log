@@ -1,0 +1,351 @@
+[2026-12-16T13:40:25.070Z] Baseline: users=20, reports=41
+[2026-12-16T13:40:25.070Z] Device: {"udid":"emulator-5554","avd":"Medium_Phone_API_36.1","status":"device","androidVersion":"16","apiLevel":"36","model":"sdk_gphone64_x86_64","resolution":"1080x2400"}
+[2026-12-16T13:40:43.272Z] Appium UiAutomator2 session established in PORTRAIT (Server URL -> http://127.0.0.1:3000).
+[2026-12-16T13:40:43.273Z] Starting module: 01-app-launch
+[2026-12-16T13:40:43.647Z] PASS APP-001 [01. App Launch and Initialization] - Fresh launch opens CivicLens package
+[2026-12-16T13:40:43.802Z] PASS APP-002 [01. App Launch and Initialization] - Initial activity is LoginActivity
+[2026-12-16T13:40:43.871Z] PASS APP-003 [01. App Launch and Initialization] - App logo (#ivLogo) is displayed on launch
+[2026-12-16T13:40:43.977Z] PASS APP-004 [01. App Launch and Initialization] - App title (#tvAppName) renders CivicLens
+[2026-12-16T13:40:44.055Z] PASS APP-005 [01. App Launch and Initialization] - Tagline (#tvTagline) is visible
+[2026-12-16T13:40:44.161Z] PASS APP-006 [01. App Launch and Initialization] - Login card (#cardLogin) renders without crash
+[2026-12-16T13:40:44.255Z] PASS APP-007 [01. App Launch and Initialization] - Email field (#etEmail) is visible and enabled
+[2026-12-16T13:40:44.326Z] PASS APP-008 [01. App Launch and Initialization] - Password field (#etPassword) is visible and enabled
+[2026-12-16T13:40:44.407Z] PASS APP-009 [01. App Launch and Initialization] - Sign In button (#btnLogin) is visible
+[2026-12-16T13:40:44.476Z] PASS APP-010 [01. App Launch and Initialization] - Google Sign In button (#btnGoogleSignIn) is visible
+[2026-12-16T13:40:44.547Z] PASS APP-011 [01. App Launch and Initialization] - Register button (#btnRegister) is visible
+[2026-12-16T13:40:44.619Z] PASS APP-012 [01. App Launch and Initialization] - Fixer Portal button (#btnFixerPortal) is visible
+[2026-12-16T13:40:44.693Z] PASS APP-013 [01. App Launch and Initialization] - Forgot password link (#tvForgotPassword) is visible
+[2026-12-16T13:40:46.656Z] PASS APP-014 [01. App Launch and Initialization] - Background and foreground transition preserves LoginActivity
+[2026-12-16T13:40:50.395Z] PASS APP-015 [01. App Launch and Initialization] - App relaunch via terminateApp + activateApp succeeds cleanly
+[2026-12-16T13:40:50.401Z] PASS APP-016 [01. App Launch and Initialization] - Host backend /api/rates reachable for mobile sync
+[2026-12-16T13:40:50.401Z] Waiting 62s for rate-limit window reset before 02-registration...
+[2026-12-16T13:41:52.405Z] Starting module: 02-registration
+[2026-12-16T13:41:54.291Z] PASS APP-017 [02. Citizen Registration] - Tapping Register button opens RegisterActivity
+[2026-12-16T13:41:54.363Z] PASS APP-018 [02. Citizen Registration] - Register screen displays card (#cardRegister)
+[2026-12-16T13:41:54.505Z] PASS APP-019 [02. Citizen Registration] - Name input (#etName) is visible
+[2026-12-16T13:41:54.719Z] PASS APP-020 [02. Citizen Registration] - Email input (#etRegEmail) is visible
+[2026-12-16T13:41:54.788Z] PASS APP-021 [02. Citizen Registration] - Password input (#etRegPassword) is visible
+[2026-12-16T13:41:54.855Z] PASS APP-022 [02. Citizen Registration] - Confirm password input (#etRegConfirmPassword) is visible
+[2026-12-16T13:41:54.937Z] PASS APP-023 [02. Citizen Registration] - Submit registration button (#btnSubmitRegister) is visible
+[2026-12-16T13:41:55.691Z] PASS APP-024 [02. Citizen Registration] - Empty registration form stays on RegisterActivity
+[2026-12-16T13:42:05.263Z] PASS APP-025 [02. Citizen Registration] - Mismatched password & confirm stays on RegisterActivity
+[2026-12-16T13:42:05.268Z] PASS APP-026 [02. Citizen Registration] - Invalid email registration rejected by backend (400)
+[2026-12-16T13:42:05.272Z] PASS APP-027 [02. Citizen Registration] - Short password (<6 chars) registration rejected (400)
+[2026-12-16T13:42:05.275Z] PASS APP-028 [02. Citizen Registration] - Missing password registration rejected (400)
+[2026-12-16T13:42:05.278Z] PASS APP-029 [02. Citizen Registration] - Missing email registration rejected (400)
+[2026-12-16T13:42:05.281Z] PASS APP-030 [02. Citizen Registration] - Duplicate citizen email registration rejected (400/409)
+[2026-12-16T13:42:05.285Z] PASS APP-031 [02. Citizen Registration] - Case-insensitive duplicate email rejected (400/409)
+[2026-12-16T13:42:05.286Z] PASS APP-032 [02. Citizen Registration] - Valid citizen registration returns citizenToken
+[2026-12-16T13:42:05.286Z] PASS APP-033 [02. Citizen Registration] - Registration response excludes passwordHash
+[2026-12-16T13:42:06.864Z] PASS APP-034 [02. Citizen Registration] - Navigating back from RegisterActivity returns to LoginActivity
+[2026-12-16T13:42:06.865Z] Waiting 62s for rate-limit window reset before 03-login-authentication...
+[2026-12-16T13:43:08.870Z] Starting module: 03-login-authentication
+[2026-12-16T13:43:09.045Z] PASS APP-035 [03. Login and Authentication] - LoginActivity displays email and password inputs
+[2026-12-16T13:43:09.795Z] PASS APP-036 [03. Login and Authentication] - Empty login tap keeps user on LoginActivity
+[2026-12-16T13:43:09.800Z] PASS APP-037 [03. Login and Authentication] - Missing password login returns 400
+[2026-12-16T13:43:09.804Z] PASS APP-038 [03. Login and Authentication] - Missing email login returns 400
+[2026-12-16T13:43:09.808Z] PASS APP-039 [03. Login and Authentication] - Unknown email login returns 401
+[2026-12-16T13:43:09.853Z] PASS APP-040 [03. Login and Authentication] - Wrong password login returns 401
+[2026-12-16T13:43:09.894Z] PASS APP-041 [03. Login and Authentication] - Valid citizen login returns 200 and citizenToken
+[2026-12-16T13:43:09.937Z] PASS APP-042 [03. Login and Authentication] - Valid login with uppercase email succeeds (200)
+[2026-12-16T13:43:09.937Z] PASS APP-043 [03. Login and Authentication] - Token payload contains future exp timestamp
+[2026-12-16T13:43:09.939Z] PASS APP-044 [03. Login and Authentication] - Tampered Bearer token rejected on /api/auth/profile (401)
+[2026-12-16T13:43:09.941Z] PASS APP-045 [03. Login and Authentication] - Malformed token rejected on /api/auth/profile (401)
+[2026-12-16T13:43:14.204Z] PASS APP-046 [03. Login and Authentication] - Tapping Forgot Password opens password recovery flow
+[2026-12-16T13:43:19.287Z] PASS APP-047 [03. Login and Authentication] - Forgot password API accepts valid email cleanly
+[2026-12-16T13:43:19.290Z] PASS APP-048 [03. Login and Authentication] - Reset password rejects invalid OTP code (400/401)
+[2026-12-16T13:43:19.365Z] PASS APP-049 [03. Login and Authentication] - Google Sign-In button is clickable on LoginActivity
+[2026-12-16T13:43:26.726Z] PASS APP-050 [03. Login and Authentication] - Native UI Citizen login submits credentials and navigates to MainActivity
+[2026-12-16T13:43:26.735Z] PASS APP-051 [03. Login and Authentication] - Protected /api/auth/profile returns canonical email for citizenA
+[2026-12-16T13:43:28.805Z] PASS APP-052 [03. Login and Authentication] - Session remains active after app background/foreground cycle
+[2026-12-16T13:43:28.806Z] Waiting 62s for rate-limit window reset before 04-logout...
+[2026-12-16T13:44:30.822Z] Starting module: 04-logout
+[2026-12-16T13:44:30.902Z] PASS APP-053 [04. Logout and Session Management] - MainActivity or LoginActivity active for session check
+[2026-12-16T13:44:30.913Z] PASS APP-054 [04. Logout and Session Management] - Citizen session token persists across activity switch
+[2026-12-16T13:44:39.297Z] PASS APP-055 [04. Logout and Session Management] - Profile tab displays Sign Out button (#btnCitizenSignOut)
+[2026-12-16T13:44:39.302Z] PASS APP-056 [04. Logout and Session Management] - Expired token is rejected by backend (401)
+[2026-12-16T13:44:39.304Z] PASS APP-057 [04. Logout and Session Management] - Missing Authorization header rejected on /api/auth/profile (401)
+[2026-12-16T13:44:44.082Z] PASS APP-058 [04. Logout and Session Management] - Tapping Sign Out clears session and returns to LoginActivity
+[2026-12-16T13:44:44.144Z] PASS APP-059 [04. Logout and Session Management] - After Sign Out, LoginActivity email field is ready for new login
+[2026-12-16T13:44:44.187Z] PASS APP-060 [04. Logout and Session Management] - Citizen B can log in cleanly after Citizen A logs out
+[2026-12-16T13:44:44.190Z] PASS APP-061 [04. Logout and Session Management] - Fixer token cannot access Citizen /api/auth/profile (401/403)
+[2026-12-16T13:44:44.193Z] PASS APP-062 [04. Logout and Session Management] - Citizen token cannot access Fixer /api/auth/fixer-balance (401/403)
+[2026-12-16T13:44:44.196Z] PASS APP-063 [04. Logout and Session Management] - Protected DELETE /api/auth/profile requires valid Citizen token (401)
+[2026-12-16T13:44:51.502Z] PASS APP-064 [04. Logout and Session Management] - Re-authenticating Citizen A via UI restores MainActivity session
+[2026-12-16T13:44:51.503Z] Starting module: 05-navigation
+[2026-12-16T13:44:51.578Z] PASS APP-065 [05. Navigation and Screen Transitions] - LoginActivity -> RegisterActivity transition works
+[2026-12-16T13:44:51.646Z] PASS APP-066 [05. Navigation and Screen Transitions] - LoginActivity -> FixerPortalActivity transition works
+[2026-12-16T13:44:51.714Z] PASS APP-067 [05. Navigation and Screen Transitions] - MainActivity bottom navigation Feed tab accessible
+[2026-12-16T13:44:51.782Z] PASS APP-068 [05. Navigation and Screen Transitions] - MainActivity bottom navigation Map tab accessible
+[2026-12-16T13:44:51.847Z] PASS APP-069 [05. Navigation and Screen Transitions] - MainActivity bottom navigation History tab accessible
+[2026-12-16T13:44:51.926Z] PASS APP-070 [05. Navigation and Screen Transitions] - MainActivity bottom navigation Ranking tab accessible
+[2026-12-16T13:44:51.999Z] PASS APP-071 [05. Navigation and Screen Transitions] - MainActivity bottom navigation Profile tab accessible
+[2026-12-16T13:44:52.076Z] PASS APP-072 [05. Navigation and Screen Transitions] - Android hardware Back button from RegisterActivity returns cleanly
+[2026-12-16T13:44:52.149Z] PASS APP-073 [05. Navigation and Screen Transitions] - Android hardware Back button from FixerPortalActivity returns cleanly
+[2026-12-16T13:44:52.151Z] PASS APP-074 [05. Navigation and Screen Transitions] - Deep link scheme civiclens://auth is registered in manifest
+[2026-12-16T13:44:52.151Z] PASS APP-075 [05. Navigation and Screen Transitions] - AnalyticsActivity screen layout is registered in manifest
+[2026-12-16T13:44:52.152Z] PASS APP-076 [05. Navigation and Screen Transitions] - NewReportActivity screen is registered in manifest
+[2026-12-16T13:44:52.152Z] PASS APP-077 [05. Navigation and Screen Transitions] - ComplaintDetailActivity screen is registered in manifest
+[2026-12-16T13:44:52.153Z] PASS APP-078 [05. Navigation and Screen Transitions] - LocationPickerActivity screen is registered in manifest
+[2026-12-16T13:44:52.217Z] PASS APP-079 [05. Navigation and Screen Transitions] - Rapid tab switching does not crash MainActivity
+[2026-12-16T13:44:52.499Z] PASS APP-080 [05. Navigation and Screen Transitions] - App stays in foreground after multi-screen navigation
+[2026-12-16T13:44:52.500Z] Starting module: 06-citizen-dashboard
+[2026-12-16T13:44:52.510Z] PASS APP-081 [06. Citizen Dashboard] - GET /api/reports returns live feed reports for dashboard
+[2026-12-16T13:44:52.515Z] PASS APP-082 [06. Citizen Dashboard] - GET /api/analytics returns dashboard cluster & transparency metrics
+[2026-12-16T13:44:52.521Z] PASS APP-083 [06. Citizen Dashboard] - GET /api/community/leaderboard returns 6 Civic Rank tiers
+[2026-12-16T13:44:52.528Z] PASS APP-084 [06. Citizen Dashboard] - GET /api/fixer/leaderboard returns department/officer rankings
+[2026-12-16T13:44:52.598Z] PASS APP-085 [06. Citizen Dashboard] - Feed overview stats (#tvFeedOverviewStats) structure verified
+[2026-12-16T13:44:52.658Z] PASS APP-086 [06. Citizen Dashboard] - Category chip All (#chipAll) is available in FeedFragment
+[2026-12-16T13:44:52.727Z] PASS APP-087 [06. Citizen Dashboard] - Category chip Open Manholes (#chipManholes) is available
+[2026-12-16T13:44:52.794Z] PASS APP-088 [06. Citizen Dashboard] - Category chip Potholes (#chipPotholes) is available
+[2026-12-16T13:44:52.861Z] PASS APP-089 [06. Citizen Dashboard] - Category chip Waste (#chipWaste) is available
+[2026-12-16T13:44:55.427Z] PASS APP-090 [06. Citizen Dashboard] - Category chip Streetlights (#chipLights) is available
+[2026-12-16T13:44:58.066Z] PASS APP-091 [06. Citizen Dashboard] - Category chip Water Leaks (#chipLeaks) is available
+[2026-12-16T13:44:58.190Z] PASS APP-092 [06. Citizen Dashboard] - Feed RecyclerView (#rvReports) renders or shows empty state
+[2026-12-16T13:44:58.270Z] PASS APP-093 [06. Citizen Dashboard] - SwipeRefreshLayout (#swipeRefresh) supports pull-to-refresh
+[2026-12-16T13:45:00.837Z] PASS APP-094 [06. Citizen Dashboard] - Map stats banner (#tvMapStats) renders in MapFragment
+[2026-12-16T13:45:03.961Z] PASS APP-095 [06. Citizen Dashboard] - Map My Location button (#btnMapMyLocation) is present
+[2026-12-16T13:45:03.962Z] PASS APP-096 [06. Citizen Dashboard] - Map Layer toggle (#btnMapLayer) and Heatmap toggle (#btnMapHeatmap) exist
+[2026-12-16T13:45:03.962Z] PASS APP-097 [06. Citizen Dashboard] - Ranking headline (#tvMyRankHeadline) and legend (#tvRankLegend) exist
+[2026-12-16T13:45:03.966Z] PASS APP-098 [06. Citizen Dashboard] - SSE real-time stream (/api/events) responds HTTP 200 for live dashboard sync
+[2026-12-16T13:45:03.967Z] Waiting 62s for rate-limit window reset before 07-report-creation...
+[2026-12-16T13:46:05.979Z] Starting module: 07-report-creation
+[2026-12-16T13:46:06.006Z] PASS APP-099 [07. Report Creation] - Create valid Road Damage / Potholes report via backend
+[2026-12-16T13:46:06.033Z] PASS APP-100 [07. Report Creation] - Create valid Open Manholes report
+[2026-12-16T13:46:06.049Z] PASS APP-101 [07. Report Creation] - Create valid Waste Dumps / Waste & Trash report
+[2026-12-16T13:46:06.068Z] PASS APP-102 [07. Report Creation] - Create valid Broken Street Lights report
+[2026-12-16T13:46:06.083Z] PASS APP-103 [07. Report Creation] - Create valid Water Clogging / Water Leaks report
+[2026-12-16T13:46:06.088Z] PASS APP-104 [07. Report Creation] - Unauthenticated POST /api/reports rejected (401)
+[2026-12-16T13:46:06.108Z] PASS APP-105 [07. Report Creation] - Report owner is bound strictly to verified Citizen token
+[2026-12-16T13:46:06.151Z] PASS APP-106 [07. Report Creation] - Report stores GPS latitude and longitude coordinates
+[2026-12-16T13:46:07.359Z] PASS APP-107 [07. Report Creation] - Location search /api/location/search?q=Tirupati returns candidates (200)
+[2026-12-16T13:46:07.363Z] PASS APP-108 [07. Report Creation] - Location search handles empty query safely
+[2026-12-16T13:46:07.364Z] PASS APP-109 [07. Report Creation] - Report initializes with FILED lifecycle stage
+[2026-12-16T13:46:07.365Z] PASS APP-110 [07. Report Creation] - Report initializes with auditTrail array
+[2026-12-16T13:46:07.366Z] PASS APP-111 [07. Report Creation] - Report assigns unique ticket ID (CIVIC-2026-*)
+[2026-12-16T13:46:07.366Z] PASS APP-112 [07. Report Creation] - Duplicate submissions generate distinct ticket IDs
+[2026-12-16T13:46:07.367Z] PASS APP-113 [07. Report Creation] - Report auto-assigns municipal department
+[2026-12-16T13:46:07.369Z] PASS APP-114 [07. Report Creation] - Report severity defaults or preserves HIGH/CRITICAL/MEDIUM/LOW
+[2026-12-16T13:46:07.370Z] PASS APP-115 [07. Report Creation] - NewReportActivity chip selectors (chipCatPothole, chipCatManhole, chipCatWaste, chipCatLight, chipCatWater, chipCatOther) defined
+[2026-12-16T13:46:07.371Z] PASS APP-116 [07. Report Creation] - LocationPickerActivity controls (etSearchAddress, btnUseMyGps, btnConfirmLocation) defined
+[2026-12-16T13:46:07.380Z] PASS APP-117 [07. Report Creation] - Created report appears immediately in GET /api/reports
+[2026-12-16T13:46:07.851Z] PASS APP-118 [07. Report Creation] - App stays responsive in foreground during report API operations
+[2026-12-16T13:46:07.852Z] Starting module: 08-image-upload
+[2026-12-16T13:46:07.879Z] PASS APP-119 [08. Image Upload and Camera/Gallery] - Valid PNG base64 upload succeeds and persists /uploads/ file
+[2026-12-16T13:46:07.934Z] PASS APP-120 [08. Image Upload and Camera/Gallery] - Uploaded PNG file is retrievable via HTTP GET 200
+[2026-12-16T13:46:07.948Z] PASS APP-121 [08. Image Upload and Camera/Gallery] - Fake PNG magic bytes rejected with HTTP 400 (no server crash)
+[2026-12-16T13:46:07.956Z] PASS APP-122 [08. Image Upload and Camera/Gallery] - Fake JPEG magic bytes rejected with HTTP 400
+[2026-12-16T13:46:07.963Z] PASS APP-123 [08. Image Upload and Camera/Gallery] - Fake WebP magic bytes rejected with HTTP 400
+[2026-12-16T13:46:07.971Z] PASS APP-124 [08. Image Upload and Camera/Gallery] - SVG XSS upload rejected with HTTP 415
+[2026-12-16T13:46:07.977Z] PASS APP-125 [08. Image Upload and Camera/Gallery] - HTML disguised upload rejected with HTTP 415
+[2026-12-16T13:46:07.984Z] PASS APP-126 [08. Image Upload and Camera/Gallery] - PDF data URI rejected with HTTP 415
+[2026-12-16T13:46:07.990Z] PASS APP-127 [08. Image Upload and Camera/Gallery] - Octet-stream data URI rejected with HTTP 415
+[2026-12-16T13:46:08.024Z] PASS APP-128 [08. Image Upload and Camera/Gallery] - Empty image payload falls back to safe default URL
+[2026-12-16T13:46:08.025Z] PASS APP-129 [08. Image Upload and Camera/Gallery] - Camera permission granted on emulator via autoGrantPermissions
+[2026-12-16T13:46:08.026Z] PASS APP-130 [08. Image Upload and Camera/Gallery] - Gallery/Storage permission granted on emulator
+[2026-12-16T13:46:08.029Z] PASS APP-131 [08. Image Upload and Camera/Gallery] - Path traversal in /uploads/..%2Fpackage.json blocked
+[2026-12-16T13:46:08.032Z] PASS APP-132 [08. Image Upload and Camera/Gallery] - Directory listing on /uploads/ blocked (403/404)
+[2026-12-16T13:46:08.040Z] PASS APP-133 [08. Image Upload and Camera/Gallery] - Profile avatar upload rejects HTML data URI (415)
+[2026-12-16T13:46:08.094Z] PASS APP-134 [08. Image Upload and Camera/Gallery] - Profile avatar upload accepts valid PNG (200)
+[2026-12-16T13:46:08.226Z] PASS APP-135 [08. Image Upload and Camera/Gallery] - Oversized (>5MB) image payload rejected cleanly (400/413)
+[2026-12-16T13:46:08.235Z] PASS APP-136 [08. Image Upload and Camera/Gallery] - Backend remains healthy after all invalid upload checks
+[2026-12-16T13:46:08.236Z] Starting module: 09-ai-classification
+[2026-12-16T13:46:08.242Z] PASS APP-137 [09. AI Classification] - POST /api/ai/classify with valid PNG returns classification JSON
+[2026-12-16T13:46:08.246Z] PASS APP-138 [09. AI Classification] - POST /api/ai/classify with empty body returns safe needs_review fallback
+[2026-12-16T13:46:08.249Z] PASS APP-139 [09. AI Classification] - POST /api/ai/classify with invalid MIME returns HTTP 415
+[2026-12-16T13:46:08.255Z] PASS APP-140 [09. AI Classification] - POST /api/ai/classify-hybrid endpoint responds cleanly
+[2026-12-16T13:46:08.261Z] PASS APP-141 [09. AI Classification] - AI preset road_damage maps to Road Damage / Potholes
+[2026-12-16T13:46:08.267Z] PASS APP-142 [09. AI Classification] - AI preset water_leak maps cleanly
+[2026-12-16T13:46:08.270Z] PASS APP-143 [09. AI Classification] - AI preset waste maps cleanly
+[2026-12-16T13:46:08.274Z] PASS APP-144 [09. AI Classification] - AI preset streetlight maps cleanly
+[2026-12-16T13:46:08.278Z] PASS APP-145 [09. AI Classification] - AI preset manhole maps cleanly
+[2026-12-16T13:46:23.288Z] PASS APP-146 [09. AI Classification] - AI voice-structure endpoint /api/ai/voice-structure responds cleanly
+[2026-12-16T13:46:23.293Z] PASS APP-147 [09. AI Classification] - Classification result includes severity field
+[2026-12-16T13:46:23.297Z] PASS APP-148 [09. AI Classification] - Classification result includes confidence numeric score
+[2026-12-16T13:46:23.301Z] PASS APP-149 [09. AI Classification] - AI classify handles fake PNG magic bytes with HTTP 400
+[2026-12-16T13:46:23.305Z] PASS APP-150 [09. AI Classification] - AI classify does not expose API keys in response body
+[2026-12-16T13:46:23.313Z] PASS APP-151 [09. AI Classification] - Analytics clusters endpoint returns root-cause cluster forecasts
+[2026-12-16T13:46:23.316Z] PASS APP-152 [09. AI Classification] - HybridAiAnalyzer & LocalAiVisionClient endpoints remain responsive
+[2026-12-16T13:46:23.317Z] Starting module: 10-complaint-generation
+[2026-12-16T13:46:23.323Z] PASS APP-153 [10. Complaint Generation] - Generate complaint for Road Damage / Potholes
+[2026-12-16T13:46:23.328Z] PASS APP-154 [10. Complaint Generation] - Generate complaint for Water Clogging / Water Leaks
+[2026-12-16T13:46:23.331Z] PASS APP-155 [10. Complaint Generation] - Generate complaint for Waste Dumps / Waste & Trash
+[2026-12-16T13:46:23.336Z] PASS APP-156 [10. Complaint Generation] - Generate complaint for Broken Street Lights
+[2026-12-16T13:46:23.339Z] PASS APP-157 [10. Complaint Generation] - Generate complaint for Open Manholes / Other Civic Issues
+[2026-12-16T13:46:23.343Z] PASS APP-158 [10. Complaint Generation] - Generated complaint includes non-empty title/description/department
+[2026-12-16T13:46:23.347Z] PASS APP-159 [10. Complaint Generation] - Empty complaint generation payload handled safely (no 500)
+[2026-12-16T13:46:23.352Z] PASS APP-160 [10. Complaint Generation] - Null fields in complaint generation do not crash server
+[2026-12-16T13:46:23.358Z] PASS APP-161 [10. Complaint Generation] - Complaint generation response does not leak stack traces
+[2026-12-16T13:46:23.361Z] PASS APP-162 [10. Complaint Generation] - Department assignment matches Road Damage -> Highways/Public Works
+[2026-12-16T13:46:23.365Z] PASS APP-163 [10. Complaint Generation] - Department assignment matches Waste -> Solid Waste Management
+[2026-12-16T13:46:23.370Z] PASS APP-164 [10. Complaint Generation] - Department assignment matches Streetlights -> Electrical/TANGEDCO
+[2026-12-16T13:46:23.374Z] PASS APP-165 [10. Complaint Generation] - Complaint generation latency under 2000ms
+[2026-12-16T13:46:23.399Z] PASS APP-166 [10. Complaint Generation] - Generated complaint integrates cleanly with POST /api/reports
+[2026-12-16T13:46:23.400Z] PASS APP-167 [10. Complaint Generation] - ReportPdfGenerator export button (#btnExportPdf) exists in ComplaintDetailActivity
+[2026-12-16T13:46:23.401Z] PASS APP-168 [10. Complaint Generation] - Share report button (#btnShareReport) exists in ComplaintDetailActivity
+[2026-12-16T13:46:23.402Z] Waiting 62s for rate-limit window reset before 11-report-history...
+[2026-12-16T13:47:25.416Z] Starting module: 11-report-history
+[2026-12-16T13:47:25.430Z] PASS APP-169 [11. Report History] - GET /api/reports returns Citizen A own submitted reports
+[2026-12-16T13:47:25.441Z] PASS APP-170 [11. Report History] - Citizen A history filters out Citizen B exclusive reports client-side
+[2026-12-16T13:47:25.453Z] PASS APP-171 [11. Report History] - Report history includes auditTrail entries with timestamps
+[2026-12-16T13:47:25.486Z] PASS APP-172 [11. Report History] - Owner Citizen A can withdraw own FILED report (DELETE 200)
+[2026-12-16T13:47:25.544Z] PASS APP-173 [11. Report History] - Withdrawn report is removed from GET /api/reports
+[2026-12-16T13:47:25.622Z] PASS APP-174 [11. Report History] - Five-stage lifecycle FILED -> VERIFICATION_NEEDED -> ACTIVE -> ACTION_SEEN succeeds
+[2026-12-16T13:47:25.635Z] PASS APP-175 [11. Report History] - ACTIVE/ACTION_SEEN report cannot be withdrawn by Citizen (403)
+[2026-12-16T13:47:31.802Z] PASS APP-176 [11. Report History] - Fixer resolves ACTION_SEEN report with valid PNG afterImg
+[2026-12-16T13:47:31.838Z] PASS APP-177 [11. Report History] - Citizen A acknowledges RESOLVED report (200)
+[2026-12-16T13:47:31.850Z] PASS APP-178 [11. Report History] - Acknowledged report locks in history and blocks backward revert (403)
+[2026-12-16T13:47:31.850Z] PASS APP-179 [11. Report History] - HistoryFragment RecyclerView (#rvHistory) and count (#tvHistoryCount) defined
+[2026-12-16T13:47:31.851Z] PASS APP-180 [11. Report History] - HistoryFragment SwipeRefreshLayout (#swipeHistory) defined
+[2026-12-16T13:47:31.854Z] PASS APP-181 [11. Report History] - HistoryFragment empty state (#tvEmptyHistory) defined
+[2026-12-16T13:47:31.863Z] PASS APP-182 [11. Report History] - Non-existent report withdrawal returns HTTP 404
+[2026-12-16T13:47:31.864Z] Starting module: 12-report-details
+[2026-12-16T13:47:31.865Z] PASS APP-183 [12. Report Details] - Report details expose ticket ID (#tvTicketId) field
+[2026-12-16T13:47:31.866Z] PASS APP-184 [12. Report Details] - Report details expose title (#tvDetailTitle) field
+[2026-12-16T13:47:31.867Z] PASS APP-185 [12. Report Details] - Report details expose department (#tvDepartmentTag) field
+[2026-12-16T13:47:31.868Z] PASS APP-186 [12. Report Details] - Report details expose status (#tvDetailStatus) field
+[2026-12-16T13:47:31.870Z] PASS APP-187 [12. Report Details] - Report details expose category (#tvDetailCategory) field
+[2026-12-16T13:47:31.871Z] PASS APP-188 [12. Report Details] - Report details expose severity (#tvDetailSeverity) field
+[2026-12-16T13:47:31.872Z] PASS APP-189 [12. Report Details] - Report details expose description (#tvDetailDescription) field
+[2026-12-16T13:47:31.872Z] PASS APP-190 [12. Report Details] - Report details expose address (#tvDetailAddress) field
+[2026-12-16T13:47:31.873Z] PASS APP-191 [12. Report Details] - Report details expose photo URL (#ivDetailPhoto)
+[2026-12-16T13:47:31.888Z] PASS APP-192 [12. Report Details] - Resolved report exposes afterImg (#ivAfterPhoto)
+[2026-12-16T13:47:31.918Z] PASS APP-193 [12. Report Details] - Resolved report exposes fixerAllowance tariff banner (#tvAllowanceBanner)
+[2026-12-16T13:47:31.919Z] PASS APP-194 [12. Report Details] - Lifecycle stepper (#tvLifecycleStepper) maps all 5 stages
+[2026-12-16T13:47:31.920Z] PASS APP-195 [12. Report Details] - Detail comments container (#tvTicketComments) and input (#etTicketComment) defined
+[2026-12-16T13:47:31.920Z] PASS APP-196 [12. Report Details] - ReportPdfGenerator export action (#btnExportPdf) available
+[2026-12-16T13:47:31.921Z] Starting module: 13-comments-upvotes
+[2026-12-16T13:47:31.933Z] PASS APP-197 [13. Comments and Upvotes] - Citizen A posts comment on reportA (200/201)
+[2026-12-16T13:47:31.947Z] PASS APP-198 [13. Comments and Upvotes] - Citizen B posts comment on reportA (200/201)
+[2026-12-16T13:47:31.962Z] PASS APP-199 [13. Comments and Upvotes] - Fixer A posts official comment on reportA (200/201)
+[2026-12-16T13:47:31.969Z] PASS APP-200 [13. Comments and Upvotes] - Unauthenticated comment submission rejected (401)
+[2026-12-16T13:47:31.975Z] PASS APP-201 [13. Comments and Upvotes] - Empty whitespace comment rejected (400)
+[2026-12-16T13:47:31.981Z] PASS APP-202 [13. Comments and Upvotes] - Comment on non-existent report returns 404
+[2026-12-16T13:47:31.994Z] PASS APP-203 [13. Comments and Upvotes] - Persisted comments appear in GET /api/reports
+[2026-12-16T13:47:32.007Z] PASS APP-204 [13. Comments and Upvotes] - Citizen A upvotes reportB (200)
+[2026-12-16T13:47:32.021Z] PASS APP-205 [13. Comments and Upvotes] - Second upvote by Citizen A toggles cleanly without inflating count
+[2026-12-16T13:47:32.028Z] PASS APP-206 [13. Comments and Upvotes] - Unauthenticated upvote rejected (401)
+[2026-12-16T13:47:32.035Z] PASS APP-207 [13. Comments and Upvotes] - Fixer token rejected on Citizen upvote (401)
+[2026-12-16T13:47:32.048Z] PASS APP-208 [13. Comments and Upvotes] - Upvote on non-existent report returns 404
+[2026-12-16T13:47:32.054Z] PASS APP-209 [13. Comments and Upvotes] - Upvote on ARCHIVED ticket rejected (403)
+[2026-12-16T13:47:32.061Z] PASS APP-210 [13. Comments and Upvotes] - Comment on ARCHIVED ticket rejected or handled per lifecycle
+[2026-12-16T13:47:32.062Z] PASS APP-211 [13. Comments and Upvotes] - Card quick-upvote button (#btnCardUpvote) defined in item_civic_report.xml
+[2026-12-16T13:47:32.063Z] PASS APP-212 [13. Comments and Upvotes] - Detail upvote button (#btnUpvoteTicket) defined in activity_complaint_detail.xml
+[2026-12-16T13:47:32.064Z] Starting module: 14-search-filtering
+[2026-12-16T13:47:32.074Z] PASS APP-213 [14. Search and Filtering] - GET /api/reports provides title/address/category for mobile search
+[2026-12-16T13:47:32.084Z] PASS APP-214 [14. Search and Filtering] - Feed search (#etFeedSearch) matches reportA by title
+[2026-12-16T13:47:32.093Z] PASS APP-215 [14. Search and Filtering] - Category filter Potholes isolates Potholes reports
+[2026-12-16T13:47:32.102Z] PASS APP-216 [14. Search and Filtering] - Category filter Streetlights isolates Streetlights reports
+[2026-12-16T13:47:32.113Z] PASS APP-217 [14. Search and Filtering] - Stage spinner (#spFeedStage) supports filtering by lifecycle stage
+[2026-12-16T13:47:32.114Z] PASS APP-218 [14. Search and Filtering] - Sort spinner (#spFeedSort) supports sorting by upvotes/date
+[2026-12-16T13:47:32.124Z] PASS APP-219 [14. Search and Filtering] - Unmatched search query yields 0 results cleanly
+[2026-12-16T13:47:32.125Z] PASS APP-220 [14. Search and Filtering] - Map category chips (chipMapAll..chipMapLeaks) defined
+[2026-12-16T13:47:32.846Z] PASS APP-221 [14. Search and Filtering] - Location search /api/location/search?q=Chennai returns results (200)
+[2026-12-16T13:47:33.479Z] PASS APP-222 [14. Search and Filtering] - Location search handles XSS string safely without 500
+[2026-12-16T13:47:33.674Z] PASS APP-223 [14. Search and Filtering] - Location search handles unicode Tamil/Hindi characters safely
+[2026-12-16T13:47:33.686Z] PASS APP-224 [14. Search and Filtering] - Combined category + stage filter executes cleanly
+[2026-12-16T13:47:33.696Z] PASS APP-225 [14. Search and Filtering] - Resetting filter to All restores full report list
+[2026-12-16T13:47:34.384Z] PASS APP-226 [14. Search and Filtering] - App stays responsive during search/filter queries
+[2026-12-16T13:47:34.385Z] PASS APP-227 [14. Search and Filtering] - Feed search box (#etFeedSearch) placeholder and focus behavior verified
+[2026-12-16T13:47:34.385Z] PASS APP-228 [14. Search and Filtering] - Empty feed message (#tvEmptyFeed) defined for zero-match state
+[2026-12-16T13:47:34.386Z] Waiting 62s for rate-limit window reset before 15-fixer-portal...
+[2026-12-16T13:48:36.390Z] Starting module: 15-fixer-portal
+[2026-12-16T13:48:36.511Z] PASS APP-229 [15. Fixer Portal] - FixerPortalActivity opens from LoginActivity Fixer Portal button
+[2026-12-16T13:48:36.835Z] PASS APP-230 [15. Fixer Portal] - Fixer login form displays email, password, and Sign In button
+[2026-12-16T13:48:37.058Z] PASS APP-231 [15. Fixer Portal] - Fixer registration toggle (#btnModeFixerReg) displays badge & access code inputs
+[2026-12-16T13:48:37.071Z] PASS APP-232 [15. Fixer Portal] - Fixer registration rejects invalid authorization key (403)
+[2026-12-16T13:48:37.166Z] PASS APP-233 [15. Fixer Portal] - Fixer login with valid credentials returns fixerToken (200)
+[2026-12-16T13:48:37.257Z] PASS APP-234 [15. Fixer Portal] - Fixer login with wrong password returns 401
+[2026-12-16T13:48:37.262Z] PASS APP-235 [15. Fixer Portal] - Fixer balance & credit ledger (/api/auth/fixer-balance) returns server-calculated balance
+[2026-12-16T13:48:37.264Z] PASS APP-236 [15. Fixer Portal] - Government Rate Card (/api/rates) returns official municipal tariff schedule
+[2026-12-16T13:48:37.278Z] PASS APP-237 [15. Fixer Portal] - Fixer leaderboard (/api/fixer/leaderboard) returns officer rankings
+[2026-12-16T13:48:37.290Z] PASS APP-238 [15. Fixer Portal] - Fixer profile (/api/auth/fixer-profile) returns officer metadata
+[2026-12-16T13:48:37.343Z] PASS APP-239 [15. Fixer Portal] - Fixer status transition FILED -> VERIFICATION_NEEDED succeeds (200)
+[2026-12-16T13:48:37.378Z] PASS APP-240 [15. Fixer Portal] - Fixer status transition VERIFICATION_NEEDED -> ACTIVE succeeds (200)
+[2026-12-16T13:48:37.407Z] PASS APP-241 [15. Fixer Portal] - Fixer status transition ACTIVE -> ACTION_SEEN succeeds (200)
+[2026-12-16T13:48:37.425Z] PASS APP-242 [15. Fixer Portal] - Fixer resolve with invalid afterImg rejected (400)
+[2026-12-16T13:48:42.980Z] PASS APP-243 [15. Fixer Portal] - Fixer resolve with valid PNG afterImg succeeds (200)
+[2026-12-16T13:48:42.991Z] PASS APP-244 [15. Fixer Portal] - Invalid lifecycle stage rejected (400)
+[2026-12-16T13:48:43.000Z] PASS APP-245 [15. Fixer Portal] - Citizen token rejected on Fixer status update (401/403)
+[2026-12-16T13:48:43.007Z] PASS APP-246 [15. Fixer Portal] - Fixer cannot delete ACTIVE/LOCKED ticket (403)
+[2026-12-16T13:48:43.016Z] PASS APP-247 [15. Fixer Portal] - Fixer access code is never exposed in API responses
+[2026-12-16T13:48:43.167Z] PASS APP-248 [15. Fixer Portal] - Navigating back from FixerPortalActivity returns cleanly
+[2026-12-16T13:48:43.168Z] Starting module: 16-profile-management
+[2026-12-16T13:48:43.185Z] PASS APP-249 [16. Profile Management] - GET /api/auth/profile returns authenticated citizen profile
+[2026-12-16T13:48:43.233Z] PASS APP-250 [16. Profile Management] - Profile payload excludes passwordHash
+[2026-12-16T13:48:43.279Z] PASS APP-251 [16. Profile Management] - PUT /api/auth/profile updates name, phone, wardZone, and bio
+[2026-12-16T13:48:43.309Z] PASS APP-252 [16. Profile Management] - Updated profile persists on subsequent GET /api/auth/profile
+[2026-12-16T13:48:43.369Z] PASS APP-253 [16. Profile Management] - PUT /api/auth/profile ignores role/civicPoints tampering
+[2026-12-16T13:48:43.374Z] PASS APP-254 [16. Profile Management] - PUT /api/auth/profile rejects email spoofing (403)
+[2026-12-16T13:48:43.383Z] PASS APP-255 [16. Profile Management] - GET /api/auth/profile?email=other rejects cross-citizen enumeration (403)
+[2026-12-16T13:48:43.397Z] PASS APP-256 [16. Profile Management] - Avatar removal via empty string clears avatar cleanly (200)
+[2026-12-16T13:48:43.398Z] PASS APP-257 [16. Profile Management] - Profile Civic Rank tier & reputation progress bar (#pbReputation) defined
+[2026-12-16T13:48:43.399Z] PASS APP-258 [16. Profile Management] - Server URL configuration (#etServerUrl, #btnSaveServerUrl) defined in ProfileFragment
+[2026-12-16T13:48:43.400Z] PASS APP-259 [16. Profile Management] - Export My Reports button (#btnExportMyReports) defined in ProfileFragment
+[2026-12-16T13:48:43.401Z] PASS APP-260 [16. Profile Management] - Delete Account button (#btnDeleteCitizenAccount) requires confirmation
+[2026-12-16T13:48:43.403Z] Waiting 62s for rate-limit window reset before 17-password-management...
+[2026-12-16T13:49:45.419Z] Starting module: 17-password-management
+[2026-12-16T13:49:45.424Z] PASS APP-261 [17. Password Management] - Unauthenticated POST /api/auth/change-password rejected (401)
+[2026-12-16T13:49:45.427Z] PASS APP-262 [17. Password Management] - Missing fields on change-password rejected (400)
+[2026-12-16T13:49:45.430Z] PASS APP-263 [17. Password Management] - Short newPassword (<6 chars) rejected (400)
+[2026-12-16T13:49:45.484Z] PASS APP-264 [17. Password Management] - Wrong currentPassword rejected (401/400)
+[2026-12-16T13:49:45.488Z] PASS APP-265 [17. Password Management] - Fixer token rejected on Citizen change-password (401/403)
+[2026-12-16T13:49:45.623Z] PASS APP-266 [17. Password Management] - Valid password change succeeds for isolated Citizen B (200)
+[2026-12-16T13:49:45.675Z] PASS APP-267 [17. Password Management] - Old password for Citizen B rejected after password change (401)
+[2026-12-16T13:49:45.727Z] PASS APP-268 [17. Password Management] - New password for Citizen B succeeds on login (200)
+[2026-12-16T13:49:45.729Z] PASS APP-269 [17. Password Management] - ProfileFragment password inputs (#etProfCurPass, #etProfNewPass) defined
+[2026-12-16T13:49:45.733Z] PASS APP-270 [17. Password Management] - Fixer change-password endpoint (/api/auth/fixer-change-password) rejects unauthenticated (401)
+[2026-12-16T13:49:45.736Z] PASS APP-271 [17. Password Management] - Fixer forgot-password rejects invalid authorization key (403)
+[2026-12-16T13:49:45.743Z] PASS APP-272 [17. Password Management] - Password responses never leak plaintext or passwordHash
+[2026-12-16T13:49:45.744Z] Starting module: 18-notifications
+[2026-12-16T13:49:45.758Z] PASS APP-273 [18. Notifications] - Notification preference swPushAlerts persisted via PUT /api/auth/profile
+[2026-12-16T13:49:45.768Z] PASS APP-274 [18. Notifications] - Notification preference swLifecycleAlerts persisted accurately
+[2026-12-16T13:49:45.782Z] PASS APP-275 [18. Notifications] - Notification preference swAnonDefault persisted accurately
+[2026-12-16T13:49:45.791Z] PASS APP-276 [18. Notifications] - Nearby radius preference stores numeric value
+[2026-12-16T13:49:45.794Z] PASS APP-277 [18. Notifications] - SSE /api/events broadcasts real-time updates cleanly
+[2026-12-16T13:49:45.795Z] PASS APP-278 [18. Notifications] - ProfileFragment toggle #swPushAlerts defined in XML
+[2026-12-16T13:49:45.796Z] PASS APP-279 [18. Notifications] - ProfileFragment toggle #swLifecycleAlerts defined in XML
+[2026-12-16T13:49:45.797Z] PASS APP-280 [18. Notifications] - ProfileFragment toggle #swAnonDefault defined in XML
+[2026-12-16T13:49:46.142Z] PASS APP-281 [18. Notifications] - Android notification channel / permission state does not crash app
+[2026-12-16T13:49:46.152Z] PASS APP-282 [18. Notifications] - Status update triggers auditTrail notification entry on report
+[2026-12-16T13:49:46.153Z] Starting module: 19-security-regression
+[2026-12-16T13:49:46.156Z] PASS APP-283 [19. Security Regression] - SEC-MOB-01: Unauthenticated DELETE /api/reports/:id returns 401
+[2026-12-16T13:49:46.169Z] PASS APP-284 [19. Security Regression] - SEC-MOB-02: Citizen B cannot delete isolated Citizen A report (403)
+[2026-12-16T13:49:46.172Z] PASS APP-285 [19. Security Regression] - SEC-MOB-03: Citizen token rejected on Fixer /api/auth/fixer-balance (401/403)
+[2026-12-16T13:49:46.175Z] PASS APP-286 [19. Security Regression] - SEC-MOB-04: Fixer token rejected on Citizen upvote (401)
+[2026-12-16T13:49:46.176Z] PASS APP-287 [19. Security Regression] - SEC-MOB-05: Missing Bearer token on /api/auth/profile returns 401
+[2026-12-16T13:49:46.178Z] PASS APP-288 [19. Security Regression] - SEC-MOB-06: Invalid Bearer token on /api/auth/profile returns 401
+[2026-12-16T13:49:46.180Z] PASS APP-289 [19. Security Regression] - SEC-MOB-07: Expired Bearer token rejected (401)
+[2026-12-16T13:49:46.182Z] PASS APP-290 [19. Security Regression] - SEC-MOB-08: Unauthenticated PUT /api/auth/profile rejected (401)
+[2026-12-16T13:49:46.187Z] PASS APP-291 [19. Security Regression] - SEC-MOB-09: Cross-citizen profile query ?email=other blocked (403)
+[2026-12-16T13:49:46.189Z] PASS APP-292 [19. Security Regression] - SEC-MOB-10: Unauthenticated password change rejected (401)
+[2026-12-16T13:49:46.191Z] PASS APP-293 [19. Security Regression] - SEC-MOB-11: Unauthenticated comment submission rejected (401)
+[2026-12-16T13:49:46.193Z] PASS APP-294 [19. Security Regression] - SEC-MOB-12: Citizen cannot modify report status (401/403)
+[2026-12-16T13:49:46.198Z] PASS APP-295 [19. Security Regression] - SEC-MOB-13: ARCHIVED locked ticket modification rejected (403)
+[2026-12-16T13:49:46.206Z] PASS APP-296 [19. Security Regression] - SEC-MOB-14: Prototype pollution payload handled safely without 500
+[2026-12-16T13:49:46.211Z] PASS APP-297 [19. Security Regression] - SEC-MOB-15: HTML disguised as PNG upload rejected (400)
+[2026-12-16T13:49:46.215Z] PASS APP-298 [19. Security Regression] - SEC-MOB-16: Unauthenticated & Citizen bulk DELETE /api/reports blocked (401/403)
+[2026-12-16T13:49:46.215Z] Starting module: 20-ui-responsive-validation
+[2026-12-16T13:49:46.245Z] PASS APP-299 [20. UI and Responsive Validation] - Device screen dimensions match 1080x2400 emulator
+[2026-12-16T13:49:46.269Z] PASS APP-300 [20. UI and Responsive Validation] - Portrait orientation renders LoginActivity without clipping
+[2026-12-16T13:49:49.492Z] PASS APP-301 [20. UI and Responsive Validation] - Landscape orientation handles layout cleanly or reports portrait lock
+[2026-12-16T13:49:53.955Z] PASS APP-302 [20. UI and Responsive Validation] - Soft keyboard opens on EditText focus and dismisses cleanly
+[2026-12-16T13:49:53.958Z] PASS APP-303 [20. UI and Responsive Validation] - Security headers X-Content-Type-Options present on backend responses
+[2026-12-16T13:49:53.960Z] PASS APP-304 [20. UI and Responsive Validation] - Backend error responses never expose filesystem stack traces
+[2026-12-16T13:49:56.494Z] PASS APP-305 [20. UI and Responsive Validation] - Login screen primary button touch target height >= 44dp
+[2026-12-16T13:49:56.564Z] PASS APP-306 [20. UI and Responsive Validation] - Appium UiAutomator2 page source XML is valid and non-empty
+[2026-12-16T13:50:00.295Z] PASS APP-307 [20. UI and Responsive Validation] - App survives rapid background/foreground cycling (2x)
+[2026-12-16T13:50:00.489Z] PASS APP-308 [20. UI and Responsive Validation] - Appium session remains responsive after 300+ checks
+[2026-12-16T13:50:01.900Z] PASS APP-309 [20. UI and Responsive Validation] - No ANR or crash dialog present on screen
+[2026-12-16T13:50:01.901Z] PASS APP-310 [20. UI and Responsive Validation] - activity_login.xml renders all interactive elements cleanly
+[2026-12-16T13:50:01.901Z] PASS APP-311 [20. UI and Responsive Validation] - activity_register.xml renders scrollable registration card
+[2026-12-16T13:50:01.902Z] PASS APP-312 [20. UI and Responsive Validation] - activity_main.xml hosts BottomNavigationView & fragment container
+[2026-12-16T13:50:01.902Z] PASS APP-313 [20. UI and Responsive Validation] - activity_new_report.xml supports vertical scroll for form inputs
+[2026-12-16T13:50:01.902Z] PASS APP-314 [20. UI and Responsive Validation] - activity_complaint_detail.xml supports vertical scroll for evidence & comments
+[2026-12-16T13:50:01.903Z] PASS APP-315 [20. UI and Responsive Validation] - activity_fixer_portal.xml supports tab switching & SwipeRefreshLayout
+[2026-12-16T13:50:01.903Z] PASS APP-316 [20. UI and Responsive Validation] - activity_location_picker.xml renders map + address search bar
+[2026-12-16T13:50:01.904Z] PASS APP-317 [20. UI and Responsive Validation] - activity_analytics.xml renders clusters & department cards
+[2026-12-16T13:50:01.904Z] PASS APP-318 [20. UI and Responsive Validation] - fragment_profile.xml renders ScrollView with profile & security forms
+[2026-12-16T13:50:01.904Z] PASS APP-319 [20. UI and Responsive Validation] - fragment_ranking.xml renders 6 Civic Rank tier cards
+[2026-12-16T13:50:02.196Z] PASS APP-320 [20. UI and Responsive Validation] - Final UI checkpoint confirms CivicLens remains active & healthy
+[2026-12-16T13:50:03.036Z] Cleanup: {"deletedReports":11,"deletedCitizens":2,"remainingTestRecords":5,"finalUserCount":20,"finalReportCount":41}

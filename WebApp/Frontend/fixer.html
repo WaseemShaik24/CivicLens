@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Government Fixer Portal - CivicLens</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="logo-container">
+      <div onclick="window.scrollTo({top: 0, behavior: 'smooth'})" style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+        <div class="logo-icon">🛠️</div>
+        <div class="logo-text">
+          <h1>CivicLens Gov Fixer Portal</h1>
+          <p>Municipal Field Officer Dispatch, Proof &amp; Allowance Console</p>
+        </div>
+      </div>
+    </div>
+    <div class="nav-status" style="display: flex; align-items: center; gap: 10px;">
+      <span id="fixerRealtimeBadge" style="font-size: 0.78rem; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.12); padding: 5px 12px; border-radius: 20px; border: 1px solid rgba(16, 185, 129, 0.35);">
+        🟢 Live Real-Time Sync
+      </span>
+      <span id="fixerHeaderBadge" style="display: none; font-size: 0.82rem; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.14); padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(16, 185, 129, 0.4);"></span>
+      <button id="btnFixerLogout" onclick="logoutFixer()" class="btn-auth" style="display: none; background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5;">
+        🚪 Sign Out Fixer
+      </button>
+    </div>
+  </header>
+
+  <main style="max-width: 1120px; width: 100%; margin: 2rem auto; padding: 0 1.25rem;">
+
+    <!-- DEDICATED GOVERNMENT FIXER AUTH GATE -->
+    <section id="fixerAuthSection" style="max-width: 520px; margin: 2rem auto;">
+      <div class="analytics-panel" style="border: 1px solid rgba(245, 158, 11, 0.4);">
+        <div style="text-align: center; margin-bottom: 1.25rem;">
+          <div style="font-size: 38px; margin-bottom: 6px;">🏛️</div>
+          <h2 style="font-family: var(--font-display); margin: 0;">Municipal Officer Sign-In</h2>
+          <p style="font-size: 0.84rem; color: #94a3b8; margin-top: 4px;">
+            Separate from Citizen Reporter accounts to prevent self-approval of issue clearances and fixer allowances.
+          </p>
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 1.25rem;">
+          <button type="button" id="tabBtnFixerLogin" class="btn-primary" onclick="switchFixerAuthMode('login')" style="flex: 1; justify-content: center;">
+            🔐 Officer Sign In
+          </button>
+          <button type="button" id="tabBtnFixerReg" class="btn-auth" onclick="switchFixerAuthMode('register')" style="flex: 1;">
+            📝 Register Officer Account
+          </button>
+        </div>
+
+        <div id="fixerAuthAlert" style="display: none; padding: 10px 12px; border-radius: 10px; margin-bottom: 1rem; font-size: 0.84rem;"></div>
+
+        <!-- Sign In Form -->
+        <form id="fixerLoginForm" autocomplete="off" onsubmit="handleFixerLogin(event)">
+          <div class="form-group">
+            <label>Municipal Officer Email</label>
+            <input type="email" id="fixerLoginEmail" name="fixer_officer_email" class="form-control" placeholder="officer@gcc.gov.in" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" ontouchstart="this.removeAttribute('readonly');" required>
+          </div>
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label style="margin: 0;">Password</label>
+              <button type="button" onclick="switchFixerAuthMode('forgot')" style="background: none; border: none; color: #fbbf24; font-size: 0.8rem; font-weight: 600; cursor: pointer; padding: 0;">
+                Forgot password?
+              </button>
+            </div>
+            <div class="secret-input-wrap">
+              <input type="password" id="fixerLoginPassword" name="fixer_officer_pwd" class="form-control" placeholder="••••••••" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" ontouchstart="this.removeAttribute('readonly');" required>
+              <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fixerLoginPassword', this)" aria-label="Show or hide password">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #d97706, #f59e0b);">
+            🛡️ Sign In to Gov Fixer Portal
+          </button>
+        </form>
+
+        <!-- Register Fixer Officer Form -->
+        <form id="fixerRegisterForm" autocomplete="off" onsubmit="handleFixerRegister(event)" style="display: none;">
+          <div class="form-group">
+            <label>Officer Full Name</label>
+            <input type="text" id="fixerRegName" name="fixer_reg_fullname" class="form-control" placeholder="Er. Karthik R." autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" required>
+          </div>
+          <div class="form-group">
+            <label>Municipal Email (must differ from Citizen account)</label>
+            <input type="email" id="fixerRegEmail" name="fixer_reg_email" class="form-control" placeholder="karthik.gcc@civiclens.gov.in" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" required>
+          </div>
+          <div class="form-group">
+            <label>Officer Badge ID</label>
+            <input type="text" id="fixerRegBadge" name="fixer_reg_badge" class="form-control" placeholder="GCC-FIX-204" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" required>
+          </div>
+          <div class="form-group">
+            <label>Create Password</label>
+            <div class="secret-input-wrap">
+              <input type="password" id="fixerRegPassword" name="fixer_reg_pwd" class="form-control" minlength="4" placeholder="Minimum 4 characters" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" required>
+              <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fixerRegPassword', this)" aria-label="Show or hide password">👁️</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <div class="secret-input-wrap">
+              <input type="password" id="fixerRegConfirmPassword" name="fixer_reg_confirm_pwd" class="form-control" minlength="4" placeholder="Re-enter password" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" required>
+              <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fixerRegConfirmPassword', this)" aria-label="Show or hide confirm password">👁️</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Municipal Authorization Key</label>
+            <div class="secret-input-wrap">
+              <input type="password" id="fixerRegAccessCode" name="fixer_reg_authkey" class="form-control" placeholder="Provided by Municipal Admin" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" required>
+              <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fixerRegAccessCode', this)" aria-label="Show or hide authorization key">👁️</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #059669, #0d9488);">
+            ✅ Register Municipal Fixer Account
+          </button>
+        </form>
+
+        <!-- Forgot Fixer Password Form -->
+        <form id="fixerForgotForm" autocomplete="off" onsubmit="handleFixerResetPassword(event)" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <strong style="color: #fbbf24; font-size: 0.95rem;">🔑 Reset Municipal Officer Password</strong>
+            <button type="button" onclick="switchFixerAuthMode('login')" style="background: none; border: none; color: #94a3b8; font-size: 0.8rem; cursor: pointer;">
+              &larr; Back to Sign In
+            </button>
+          </div>
+          <div class="form-group">
+            <label>Registered Municipal Email</label>
+            <input type="email" id="fixerForgotEmail" name="fixer_forgot_email" class="form-control" placeholder="officer@gcc.gov.in" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" required>
+          </div>
+          <div class="form-group">
+            <label>Officer Badge ID</label>
+            <input type="text" id="fixerForgotBadge" name="fixer_forgot_badge" class="form-control" placeholder="GCC-FIX-001" autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" required>
+          </div>
+          <div class="form-group">
+            <label>Municipal Authorization Key</label>
+            <div class="secret-input-wrap">
+              <input type="password" id="fixerForgotAccessCode" name="fixer_forgot_authkey" class="form-control" placeholder="Provided by Municipal Admin" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" required>
+              <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fixerForgotAccessCode', this)" aria-label="Show or hide authorization key">👁️</button>
+            </div>
+          </div>
+          <button type="button" onclick="requestFixerResetCode()" class="btn-primary" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #d97706, #f59e0b); margin-bottom: 1rem;">
+            📩 Verify Officer &amp; Send Code
+          </button>
+
+          <div id="fixerResetStep2" style="display: none; padding-top: 0.85rem; border-top: 1px solid rgba(255,255,255,0.1);">
+            <div class="form-group">
+              <label>6-Digit Verification Code</label>
+              <input type="text" id="fixerForgotCode" name="fixer_forgot_otp" class="form-control" maxlength="6" placeholder="Enter 6-digit code" autocomplete="one-time-code">
+            </div>
+            <div class="form-group">
+              <label>New Password (min 4 chars)</label>
+              <div class="secret-input-wrap">
+                <input type="password" id="fixerForgotNewPass" name="fixer_forgot_newpwd" class="form-control" minlength="4" placeholder="Enter new password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');">
+                <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fixerForgotNewPass', this)">👁️</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Confirm New Password</label>
+              <div class="secret-input-wrap">
+                <input type="password" id="fixerForgotConfirmPass" name="fixer_forgot_confirmpwd" class="form-control" minlength="4" placeholder="Re-enter new password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');">
+                <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fixerForgotConfirmPass', this)">👁️</button>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #059669, #0d9488);">
+              ✅ Reset Officer Password
+            </button>
+          </div>
+        </form>
+
+        <!-- Visible only when signed out of Fixer Portal -->
+        <div style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: center;">
+          <a href="index.html" class="btn-auth" style="text-decoration: none; font-size: 0.84rem; padding: 8px 18px;">
+            &larr; Home Page
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED FIXER WORKSPACE -->
+    <section id="fixerWorkspaceSection" style="display: none;">
+      <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 1rem;">
+        <div>
+          <h2 style="margin: 0;">Field Dispatch &amp; Allowance Console</h2>
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 2px;">
+            Forward-only 5-stage lifecycle progression, after-repair proof, and community-verified allowance credits.
+          </p>
+        </div>
+        <button type="button" onclick="loadFixerReports()" class="btn-primary" style="background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8;">
+          🔄 Refresh Queue
+        </button>
+      </div>
+
+      <div id="fixerPortalNotice" style="display: none; padding: 10px 14px; border-radius: 12px; margin-bottom: 1rem; font-size: 0.85rem;"></div>
+
+      <div id="fixerAllowanceSummary" class="analytics-kpi-grid"></div>
+
+      <!-- Feature Navigation Tabs inside Fixer Portal -->
+      <div class="fixer-feature-tabs">
+        <button type="button" class="fixer-tab-btn active" data-fixer-tab="fixer-tab-queue" onclick="switchFixerTab('fixer-tab-queue')">
+          🚧 Active Issue Queue <span id="fixerQueueTabCount" class="fixer-tab-pill">0</span>
+        </button>
+        <button type="button" class="fixer-tab-btn" data-fixer-tab="fixer-tab-history" onclick="switchFixerTab('fixer-tab-history')">
+          📚 Cleared Ticket History <span id="fixerHistoryCountBadge" class="fixer-tab-pill">0</span>
+        </button>
+        <button type="button" class="fixer-tab-btn" data-fixer-tab="fixer-tab-ledger" onclick="switchFixerTab('fixer-tab-ledger')">
+          💳 Credit Ledger <span id="fixerLedgerTabCount" class="fixer-tab-pill">0</span>
+        </button>
+        <button type="button" class="fixer-tab-btn" data-fixer-tab="fixer-tab-rates" onclick="switchFixerTab('fixer-tab-rates')">
+          📋 Gov Rate Card
+        </button>
+        <button type="button" class="fixer-tab-btn" data-fixer-tab="fixer-tab-leaderboard" onclick="switchFixerTab('fixer-tab-leaderboard')">
+          🏆 Officer Leaderboard
+        </button>
+        <button type="button" class="fixer-tab-btn" data-fixer-tab="fixer-tab-profile" onclick="switchFixerTab('fixer-tab-profile')">
+          👮 Officer Profile <span id="fpDutyNavPill" class="fixer-tab-pill" style="color: #34d399;">● On Duty</span>
+        </button>
+      </div>
+
+      <!-- FEATURE 1: ACTIVE ISSUE QUEUE -->
+      <div id="fixer-tab-queue" class="fixer-tab-pane active">
+        <div class="analytics-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+            <h3 style="font-family: var(--font-display); margin: 0;">🚧 Active Civic Infrastructure Tickets</h3>
+            <small style="color: #94a3b8;">Tap any future lifecycle stage button to advance the ticket forward (no going back to previous stages).</small>
+          </div>
+          <div class="feed-toolbar" style="margin-bottom: 1rem;">
+            <input type="search" id="fpQueueSearchInput" name="fixer_queue_search" class="form-control feed-search-input" placeholder="🔍 Search queue by ticket ID, street, category, or reporter..." autocomplete="off" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" oninput="this.dataset.userTyped='1'; renderFixerQueue()">
+            <select id="fpQueueStageFilter" class="form-control feed-select" onchange="renderFixerQueue()">
+              <option value="all">All Active Stages</option>
+              <option value="FILED">1. Filed</option>
+              <option value="VERIFICATION_NEEDED">2. Verify</option>
+              <option value="ACTIVE">3. Active</option>
+              <option value="ACTION_SEEN">4. Action Seen</option>
+              <option value="RESOLVED">5. Resolved (Awaiting Ack)</option>
+            </select>
+            <select id="fpQueueSeverityFilter" class="form-control feed-select" onchange="renderFixerQueue()">
+              <option value="all">All Severities</option>
+              <option value="CRITICAL">🔥 Critical</option>
+              <option value="HIGH">⚠️ High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+            <select id="fpQueueSortSelect" class="form-control feed-select" onchange="renderFixerQueue()">
+              <option value="sla">⏰ SLA Priority</option>
+              <option value="recent">🕒 Most Recent</option>
+              <option value="upvotes">👍 Most Upvoted</option>
+            </select>
+          </div>
+          <div id="fixerTicketsList" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+        </div>
+      </div>
+
+      <!-- FEATURE 2: CLEARED TICKET HISTORY (IMMUTABLE READ-ONLY ARCHIVE) -->
+      <div id="fixer-tab-history" class="fixer-tab-pane" style="display: none;">
+        <div class="analytics-panel" style="border: 1px solid rgba(56, 189, 248, 0.25);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <h3 style="font-family: var(--font-display); margin: 0;">📚 Cleared Ticket History (Read-Only Archive)</h3>
+              <small style="color: #94a3b8;">Tickets resolved by Fixer and acknowledged by Citizens move here permanently; no further changes allowed.</small>
+            </div>
+          </div>
+          <div id="fixerHistoryList" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+        </div>
+      </div>
+
+      <!-- FEATURE 3: READ-ONLY FIXER ACCOUNT CREDIT LEDGER -->
+      <div id="fixer-tab-ledger" class="fixer-tab-pane" style="display: none;">
+        <div class="analytics-panel" style="border: 1px solid rgba(52, 211, 153, 0.3);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+            <div>
+              <h3 style="font-family: var(--font-display); margin: 0;">💳 My Allowance Account Credit Ledger</h3>
+              <small style="color: #94a3b8;">Sanctioned amounts are credited directly to your account as soon as a citizen acknowledges clearance.</small>
+            </div>
+            <button type="button" onclick="exportFixerLedgerCsv()" class="btn-primary" style="background: rgba(52, 211, 153, 0.16); border: 1px solid rgba(52, 211, 153, 0.45); color: #34d399; padding: 8px 14px; font-size: 0.82rem;">
+              📥 Export Ledger CSV
+            </button>
+          </div>
+          <div id="fixerLedgerList" style="display: flex; flex-direction: column; gap: 0.75rem;"></div>
+        </div>
+      </div>
+
+      <!-- FEATURE 4: OFFICIAL GOVERNMENT RATE CARD -->
+      <div id="fixer-tab-rates" class="fixer-tab-pane" style="display: none;">
+        <div class="analytics-panel" style="border: 1px solid rgba(245, 158, 11, 0.3);">
+          <div style="margin-bottom: 1rem;">
+            <h3 style="font-family: var(--font-display); margin: 0;">📋 Official Server-Enforced Municipal Rate Card (INR)</h3>
+            <small style="color: #94a3b8;">Fixed tariff per category and severity, credited automatically once a citizen confirms issue clearance.</small>
+          </div>
+          <div id="fixerRatesGrid" class="analytics-cards-grid"></div>
+        </div>
+      </div>
+
+      <!-- FEATURE 4B: MUNICIPAL OFFICER LEADERBOARD -->
+      <div id="fixer-tab-leaderboard" class="fixer-tab-pane" style="display: none;">
+        <div class="analytics-panel" style="border: 1px solid rgba(251, 191, 36, 0.35);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3 style="font-family: var(--font-display); margin: 0;">🏆 Municipal Officer Leaderboard &amp; Top Fixers</h3>
+              <small style="color: #94a3b8;">Ranked by community-verified clearances, sanctioned allowance earned, and active field dispatches.</small>
+            </div>
+            <button type="button" onclick="loadFixerLeaderboard()" class="btn-primary" style="background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.45); color: #fde68a; padding: 7px 14px; font-size: 0.82rem;">
+              🔄 Refresh Rankings
+            </button>
+          </div>
+          <div id="fixerLeaderboardList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+      </div>
+
+      <!-- FEATURE 5: OFFICER PROFILE & REAL-TIME FIELD CONSOLE SETTINGS -->
+      <div id="fixer-tab-profile" class="fixer-tab-pane" style="display: none;">
+        <div class="profile-shell" style="max-width: 100%;">
+
+          <!-- Officer Hero Banner -->
+          <div class="profile-hero-card">
+            <div class="profile-hero-top">
+              <div class="profile-hero-identity">
+                <div class="profile-avatar-wrap">
+                  <img id="fpAvatarImg" src="" alt="Officer Avatar" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #fbbf24; background: var(--bg-surface); display: none;" />
+                  <div id="fpAvatarFallback" style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #d97706, #0284c7); display: flex; align-items: center; justify-content: center; font-size: 34px; border: 2px solid rgba(251, 191, 36, 0.5);">
+                    🛡️
+                  </div>
+                  <span id="fpHeroDutyDot" class="profile-online-dot" title="Active Officer Duty Status"></span>
+                </div>
+                <div>
+                  <div id="fpHeroName" style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; color: #f8fafc;">Municipal Field Officer</div>
+                  <div id="fpHeroEmail" style="font-size: 0.85rem; color: #94a3b8; margin-top: 2px;">officer@gcc.gov.in</div>
+                  <div class="profile-badge-row">
+                    <span id="fpHeroBadgePill" class="profile-tier-pill">🪪 GCC-FIX-001</span>
+                    <span id="fpHeroRankPill" class="profile-meta-pill">⭐ Field Officer</span>
+                    <span id="fpHeroDutyPill" class="profile-meta-pill" style="color: #34d399; border-color: rgba(52, 211, 153, 0.4);">🟢 ON DUTY</span>
+                    <span id="fpHeroSincePill" class="profile-meta-pill">📅 Joined 2026</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <input type="file" id="fpAvatarInput" accept="image/*" style="display: none;" onchange="handleFixerAvatarSelect(event)">
+                <button type="button" class="btn-primary" onclick="document.getElementById('fpAvatarInput').click()" style="padding: 8px 14px; font-size: 0.82rem; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8;">
+                  📷 Change Photo
+                </button>
+                <button type="button" id="fpBtnRemoveAvatar" onclick="removeFixerAvatar()" style="display: none; padding: 8px 12px; font-size: 0.82rem; border-radius: 10px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; cursor: pointer; font-weight: 600;">
+                  🗑️ Remove
+                </button>
+              </div>
+            </div>
+
+            <div class="profile-progress-wrap">
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                <span style="color: #cbd5e1; font-weight: 600;">Municipal Service Rank Progress</span>
+                <span id="fpRankPointsText" style="color: #fbbf24; font-weight: 700;">0 / 40 pts to next rank</span>
+              </div>
+              <div class="profile-progress-track">
+                <div id="fpRankPointsBar" class="profile-progress-fill" style="width: 10%; background: linear-gradient(90deg, #f59e0b, #34d399);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Field Performance Metrics -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">📊 Real-Time Field Performance</h3>
+                <p style="font-size: 0.78rem; color: #94a3b8; margin: 2px 0 0;">Live metrics across your dispatched civic repairs and citizen clearances</p>
+              </div>
+              <button type="button" onclick="loadFixerProfile()" style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: #38bdf8; padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+                🔄 Sync
+              </button>
+            </div>
+
+            <div class="profile-stats-grid">
+              <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: var(--radius-md); padding: 1.1rem 0.65rem;">
+                <div style="font-size: 1.65rem; font-weight: 800; font-family: var(--font-display); color: #38bdf8;" id="fpStatHandled">0</div>
+                <div style="font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 4px;">Tickets Handled</div>
+              </div>
+              <div style="background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: var(--radius-md); padding: 1.1rem 0.65rem;">
+                <div style="font-size: 1.65rem; font-weight: 800; font-family: var(--font-display); color: #34d399;" id="fpStatCleared">0</div>
+                <div style="font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 4px;">Cleared &amp; Credited</div>
+              </div>
+              <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-md); padding: 1.1rem 0.65rem;">
+                <div style="font-size: 1.65rem; font-weight: 800; font-family: var(--font-display); color: #fbbf24;" id="fpStatActive">0</div>
+                <div style="font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 4px;">In Progress / Pending Ack</div>
+              </div>
+              <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: var(--radius-md); padding: 1.1rem 0.65rem;">
+                <div style="font-size: 1.65rem; font-weight: 800; font-family: var(--font-display); color: #34d399;" id="fpStatEarned">₹0</div>
+                <div style="font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 4px;">Credited Balance</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Officer Identity & Dispatch Profile Form -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.2rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+              <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">🪪 Officer Identity &amp; Patrol Details</h3>
+              <p style="font-size: 0.78rem; color: #94a3b8; margin: 2px 0 0;">Saved directly to your municipal Fixer database record</p>
+            </div>
+
+            <div class="profile-grid-2" style="margin-bottom: 1rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Officer Full Name</label>
+                <input type="text" id="fpProfileName" class="form-control" placeholder="Er. Karthik R.">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Official Badge ID (Read-only)</label>
+                <input type="text" id="fpProfileBadge" class="form-control" readonly style="opacity: 0.75; cursor: not-allowed; background: rgba(15, 23, 42, 0.5);">
+              </div>
+            </div>
+
+            <div class="profile-grid-2" style="margin-bottom: 1rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Municipal Email (Read-only)</label>
+                <input type="text" id="fpProfileEmail" class="form-control" readonly style="opacity: 0.75; cursor: not-allowed; background: rgba(15, 23, 42, 0.5);">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Field Duty Status</label>
+                <select id="fpProfileDutyStatus" class="form-control" onchange="saveFixerProfile(true)">
+                  <option value="ON_DUTY">🟢 On Duty (Available for Dispatch)</option>
+                  <option value="ON_FIELD">🟡 In Field (Repairing On-Site)</option>
+                  <option value="OFF_DUTY">⚫ Off Duty / Shift Ended</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="profile-grid-2" style="margin-bottom: 1rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Field Contact / Dispatch Mobile</label>
+                <input type="tel" id="fpProfilePhone" class="form-control" placeholder="+91 98765 43210">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Patrol Zone / Service Ward</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="fpProfileZone" class="form-control" placeholder="e.g. Poonamallee / Zone 10 Chennai" style="flex: 1;">
+                  <button type="button" onclick="autoDetectFixerZone()" style="padding: 0 12px; border-radius: 10px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; cursor: pointer; font-weight: 700; font-size: 0.8rem;">
+                    📍 GPS
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-grid-2" style="margin-bottom: 1.1rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Primary Crew Capability / Equipment</label>
+                <input type="text" id="fpProfileSpec" class="form-control" placeholder="e.g. Road Patching, Manhole Covers, Waste &amp; Streetlights">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Officer Dispatch Bio</label>
+                <input type="text" id="fpProfileBio" class="form-control" maxlength="240" placeholder="Rapid-response municipal field crew">
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="button" class="btn-primary" onclick="saveFixerProfile()" style="padding: 10px 20px; font-size: 0.88rem; font-weight: 700;">
+                💾 Save Officer Profile
+              </button>
+            </div>
+          </div>
+
+          <!-- Real-Time Dispatch Notification Controls -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+              <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">🔔 Real-Time Dispatch Notifications</h3>
+              <p style="font-size: 0.78rem; color: #94a3b8; margin: 2px 0 0;">Instant alerts via SSE when citizens file issues or credit your allowance account</p>
+            </div>
+
+            <div class="profile-toggle-list">
+              <div class="profile-toggle-row">
+                <div>
+                  <div style="font-weight: 700; color: #f8fafc; font-size: 0.9rem;">New Filed Civic Issue Alerts</div>
+                  <div style="font-size: 0.78rem; color: #94a3b8;">Show live dispatch notice whenever a citizen submits a new ticket</div>
+                </div>
+                <label class="profile-switch">
+                  <input type="checkbox" id="fpPrefNewAlerts" checked onchange="saveFixerProfile(true)">
+                  <span class="profile-slider"></span>
+                </label>
+              </div>
+
+              <div class="profile-toggle-row">
+                <div>
+                  <div style="font-weight: 700; color: #f8fafc; font-size: 0.9rem;">Citizen Clearance &amp; Account Credit Alerts</div>
+                  <div style="font-size: 0.78rem; color: #94a3b8;">Notify immediately when a citizen confirms clearance and sanctions credit</div>
+                </div>
+                <label class="profile-switch">
+                  <input type="checkbox" id="fpPrefCreditAlerts" checked onchange="saveFixerProfile(true)">
+                  <span class="profile-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Officer Security & Change Password -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+              <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">🔐 Officer Security &amp; Password</h3>
+              <p style="font-size: 0.78rem; color: #94a3b8; margin: 2px 0 0;">Update your Municipal Officer sign-in password</p>
+            </div>
+
+            <form autocomplete="off" onsubmit="event.preventDefault(); changeFixerPassword();">
+              <div class="profile-grid-2" style="margin-bottom: 1rem;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label>Current Officer Password</label>
+                  <div class="secret-input-wrap">
+                    <input type="password" id="fpSecCurPass" name="fp_sec_cur" class="form-control" placeholder="Enter current password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');">
+                    <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fpSecCurPass', this)">👁️</button>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label>New Password (min 6 chars)</label>
+                  <div class="secret-input-wrap">
+                    <input type="password" id="fpSecNewPass" name="fp_sec_new" class="form-control" placeholder="Enter new password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');">
+                    <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fpSecNewPass', this)">👁️</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-grid-2" style="align-items: end;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label>Confirm New Password</label>
+                  <div class="secret-input-wrap">
+                    <input type="password" id="fpSecConfirmPass" name="fp_sec_confirm" class="form-control" placeholder="Re-enter new password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');">
+                    <button type="button" class="btn-toggle-secret" onclick="toggleSecretVisibility('fpSecConfirmPass', this)">👁️</button>
+                  </div>
+                </div>
+                <div>
+                  <button type="submit" class="btn-primary" style="width: 100%; padding: 10px 16px; font-size: 0.86rem; font-weight: 700;">
+                    🔑 Update Officer Password
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Session Footer Action -->
+          <div style="background: rgba(239, 68, 68, 0.04); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-lg); padding: 1.4rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+              <div style="font-weight: 700; color: #f8fafc;">End Municipal Fixer Session</div>
+              <div style="font-size: 0.8rem; color: #94a3b8;">Sign out of Gov Fixer Portal on this device</div>
+            </div>
+            <button type="button" onclick="logoutFixer()" class="btn-auth" style="background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; padding: 9px 18px; border-radius: 12px; font-weight: 700;">
+              🚪 Sign Out Fixer
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="fixer.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1189 @@
+{
+  "config": {
+    "baseUrl": "http://127.0.0.1:3000",
+    "tool": "k6 v2.4.0 (windows/amd64)",
+    "vus": 100,
+    "rampUp": "15s",
+    "sustained": "60s",
+    "rampDown": "10s",
+    "thinkTimeSeconds": 0.5
+  },
+  "execution": {
+    "startedAt": "2026-12-16T18:13:29.098Z",
+    "finishedAt": "2026-12-16T18:14:55.198Z",
+    "k6ExitCode": 0
+  },
+  "summary": {
+    "totalDurationSec": 86.1,
+    "sustained100VuSec": 60,
+    "peakVUs": 100,
+    "totalRequests": 14500,
+    "successfulRequests": 14290,
+    "status200": 14231,
+    "status201": 59,
+    "status429": 210,
+    "status4xxOther": 0,
+    "status5xx": 0,
+    "non429Failures": 0,
+    "non429ErrorRatePct": 0,
+    "iterations": 14500,
+    "rps": 169.95,
+    "minMs": 0,
+    "avgMs": 1.22,
+    "p50Ms": 1.02,
+    "p90Ms": 1.84,
+    "p95Ms": 3.12,
+    "p99Ms": 7.97,
+    "maxMs": 27.11,
+    "timeouts": 0,
+    "connectionErrors": 0,
+    "dataReceivedMB": 612.6,
+    "dataSentMB": 2.03,
+    "dataReceivedKBps": 7352.22,
+    "dataSentKBps": 24.42
+  },
+  "endpoints": [
+    {
+      "key": "rates",
+      "name": "GET /api/rates",
+      "method": "GET",
+      "path": "/api/rates",
+      "auth": "Public",
+      "weightPct": 15,
+      "total": 2172,
+      "ok": 2172,
+      "rateLimited": 0,
+      "failed": 0,
+      "minMs": 0,
+      "avgMs": 0.9,
+      "p50Ms": 0.77,
+      "p90Ms": 1.32,
+      "p95Ms": 1.59,
+      "p99Ms": 3.51,
+      "maxMs": 13.93
+    },
+    {
+      "key": "reports",
+      "name": "GET /api/reports",
+      "method": "GET",
+      "path": "/api/reports",
+      "auth": "Public",
+      "weightPct": 25,
+      "total": 3701,
+      "ok": 3701,
+      "rateLimited": 0,
+      "failed": 0,
+      "minMs": 0,
+      "avgMs": 1.16,
+      "p50Ms": 1.05,
+      "p90Ms": 1.61,
+      "p95Ms": 1.96,
+      "p99Ms": 5.1,
+      "maxMs": 27.11
+    },
+    {
+      "key": "analytics",
+      "name": "GET /api/analytics",
+      "method": "GET",
+      "path": "/api/analytics",
+      "auth": "Public",
+      "weightPct": 15,
+      "total": 2257,
+      "ok": 2257,
+      "rateLimited": 0,
+      "failed": 0,
+      "minMs": 0,
+      "avgMs": 0.96,
+      "p50Ms": 0.88,
+      "p90Ms": 1.36,
+      "p95Ms": 1.74,
+      "p99Ms": 4.46,
+      "maxMs": 11.88
+    },
+    {
+      "key": "comm_lb",
+      "name": "GET /api/community/leaderboard",
+      "method": "GET",
+      "path": "/api/community/leaderboard",
+      "auth": "Public",
+      "weightPct": 10,
+      "total": 1487,
+      "ok": 1487,
+      "rateLimited": 0,
+      "failed": 0,
+      "minMs": 0,
+      "avgMs": 1.01,
+      "p50Ms": 0.91,
+      "p90Ms": 1.43,
+      "p95Ms": 1.78,
+      "p99Ms": 4.11,
+      "maxMs": 13.93
+    },
+    {
+      "key": "fixer_lb",
+      "name": "GET /api/fixer/leaderboard",
+      "method": "GET",
+      "path": "/api/fixer/leaderboard",
+      "auth": "Public",
+      "weightPct": 10,
+      "total": 1368,
+      "ok": 1368,
+      "rateLimited": 0,
+      "failed": 0,
+      "minMs": 0,
+      "avgMs": 0.94,
+      "p50Ms": 0.78,
+      "p90Ms": 1.36,
+      "p95Ms": 1.72,
+      "p99Ms": 7.45,
+      "maxMs": 11.84
+    },
+    {
+      "key": "profile",
+      "name": "GET /api/auth/profile",
+      "method": "GET",
+      "path": "/api/auth/profile",
+      "auth": "Citizen Bearer",
+      "weightPct": 10,
+      "total": 1419,
+      "ok": 1419,
+      "rateLimited": 0,
+      "failed": 0,
+      "minMs": 0,
+      "avgMs": 1.23,
+      "p50Ms": 1.15,
+      "p90Ms": 1.79,
+      "p95Ms": 1.96,
+      "p99Ms": 3.18,
+      "maxMs": 12.93
+    },
+    {
+      "key": "fixer_bal",
+      "name": "GET /api/auth/fixer-balance",
+      "method": "GET",
+      "path": "/api/auth/fixer-balance",
+      "auth": "Fixer Bearer",
+      "weightPct": 5,
+      "total": 689,
+      "ok": 689,
+      "rateLimited": 0,
+      "failed": 0,
+      "minMs": 0,
+      "avgMs": 1.04,
+      "p50Ms": 1.02,
+      "p90Ms": 1.56,
+      "p95Ms": 1.83,
+      "p99Ms": 2.46,
+      "maxMs": 9.64
+    },
+    {
+      "key": "index",
+      "name": "GET /index.html",
+      "method": "GET",
+      "path": "/index.html",
+      "auth": "Public",
+      "weightPct": 5,
+      "total": 683,
+      "ok": 683,
+      "rateLimited": 0,
+      "failed": 0,
+      "minMs": 1.09,
+      "avgMs": 3.86,
+      "p50Ms": 3.62,
+      "p90Ms": 5.37,
+      "p95Ms": 5.83,
+      "p99Ms": 8.95,
+      "maxMs": 15.32
+    },
+    {
+      "key": "image",
+      "name": "GET /assets/pothole.jpg",
+      "method": "GET",
+      "path": "/assets/pothole.jpg",
+      "auth": "Public",
+      "weightPct": 3,
+      "total": 455,
+      "ok": 455,
+      "rateLimited": 0,
+      "failed": 0,
+      "minMs": 0,
+      "avgMs": 1.29,
+      "p50Ms": 1.09,
+      "p90Ms": 1.72,
+      "p95Ms": 2.16,
+      "p99Ms": 9.65,
+      "maxMs": 25.77
+    },
+    {
+      "key": "comment",
+      "name": "POST /api/reports/:id/comments",
+      "method": "POST",
+      "path": "/api/reports/:id/comments",
+      "auth": "Citizen Bearer (30/min)",
+      "weightPct": 2,
+      "total": 269,
+      "ok": 59,
+      "rateLimited": 210,
+      "failed": 0,
+      "minMs": 0,
+      "avgMs": 2.87,
+      "p50Ms": 1.13,
+      "p90Ms": 9.41,
+      "p95Ms": 10.57,
+      "p99Ms": 12.55,
+      "maxMs": 13.52
+    }
+  ],
+  "thresholds": [
+    {
+      "criterion": "Non-429 HTTP Failure Rate",
+      "target": "< 1.00%",
+      "actual": "0% (0/14500)",
+      "status": "PASS"
+    },
+    {
+      "criterion": "Overall p95 Response Time",
+      "target": "< 500 ms",
+      "actual": "3.12 ms",
+      "status": "PASS"
+    },
+    {
+      "criterion": "Overall p99 Response Time",
+      "target": "< 1000 ms",
+      "actual": "7.97 ms",
+      "status": "PASS"
+    },
+    {
+      "criterion": "Request Timeouts",
+      "target": "0",
+      "actual": "0",
+      "status": "PASS"
+    },
+    {
+      "criterion": "Post-Load Backend Availability (/api/rates)",
+      "target": "HTTP 200",
+      "actual": "HTTP 200",
+      "status": "PASS"
+    },
+    {
+      "criterion": "Sustained 100-VU Concurrency",
+      "target": "100 VUs for 60s",
+      "actual": "100 peak VUs (60s at 100 VUs)",
+      "status": "PASS"
+    }
+  ],
+  "timeSeries": [
+    {
+      "sec": 0,
+      "timestamp": "2026-12-16T18:13:29.000Z",
+      "vus": 0,
+      "rps": 7,
+      "avgMs": 3.32
+    },
+    {
+      "sec": 1,
+      "timestamp": "2026-12-16T18:13:30.000Z",
+      "vus": 7,
+      "rps": 21,
+      "avgMs": 2.96
+    },
+    {
+      "sec": 2,
+      "timestamp": "2026-12-16T18:13:31.000Z",
+      "vus": 13,
+      "rps": 34,
+      "avgMs": 1.38
+    },
+    {
+      "sec": 3,
+      "timestamp": "2026-12-16T18:13:32.000Z",
+      "vus": 20,
+      "rps": 47,
+      "avgMs": 1.53
+    },
+    {
+      "sec": 4,
+      "timestamp": "2026-12-16T18:13:33.000Z",
+      "vus": 27,
+      "rps": 61,
+      "avgMs": 1.64
+    },
+    {
+      "sec": 5,
+      "timestamp": "2026-12-16T18:13:34.000Z",
+      "vus": 33,
+      "rps": 73,
+      "avgMs": 1.64
+    },
+    {
+      "sec": 6,
+      "timestamp": "2026-12-16T18:13:35.000Z",
+      "vus": 40,
+      "rps": 86,
+      "avgMs": 1.61
+    },
+    {
+      "sec": 7,
+      "timestamp": "2026-12-16T18:13:36.000Z",
+      "vus": 46,
+      "rps": 99,
+      "avgMs": 1.52
+    },
+    {
+      "sec": 8,
+      "timestamp": "2026-12-16T18:13:37.000Z",
+      "vus": 53,
+      "rps": 113,
+      "avgMs": 1.9
+    },
+    {
+      "sec": 9,
+      "timestamp": "2026-12-16T18:13:38.000Z",
+      "vus": 60,
+      "rps": 127,
+      "avgMs": 1.89
+    },
+    {
+      "sec": 10,
+      "timestamp": "2026-12-16T18:13:39.000Z",
+      "vus": 66,
+      "rps": 139,
+      "avgMs": 1.47
+    },
+    {
+      "sec": 11,
+      "timestamp": "2026-12-16T18:13:40.000Z",
+      "vus": 73,
+      "rps": 151,
+      "avgMs": 1.23
+    },
+    {
+      "sec": 12,
+      "timestamp": "2026-12-16T18:13:41.000Z",
+      "vus": 79,
+      "rps": 166,
+      "avgMs": 1.58
+    },
+    {
+      "sec": 13,
+      "timestamp": "2026-12-16T18:13:42.000Z",
+      "vus": 86,
+      "rps": 178,
+      "avgMs": 1.94
+    },
+    {
+      "sec": 14,
+      "timestamp": "2026-12-16T18:13:43.000Z",
+      "vus": 93,
+      "rps": 192,
+      "avgMs": 1.77
+    },
+    {
+      "sec": 15,
+      "timestamp": "2026-12-16T18:13:44.000Z",
+      "vus": 99,
+      "rps": 199,
+      "avgMs": 1.14
+    },
+    {
+      "sec": 16,
+      "timestamp": "2026-12-16T18:13:45.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.03
+    },
+    {
+      "sec": 17,
+      "timestamp": "2026-12-16T18:13:46.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 1.17
+    },
+    {
+      "sec": 18,
+      "timestamp": "2026-12-16T18:13:47.000Z",
+      "vus": 100,
+      "rps": 198,
+      "avgMs": 1.27
+    },
+    {
+      "sec": 19,
+      "timestamp": "2026-12-16T18:13:48.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.16
+    },
+    {
+      "sec": 20,
+      "timestamp": "2026-12-16T18:13:49.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.19
+    },
+    {
+      "sec": 21,
+      "timestamp": "2026-12-16T18:13:50.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 1.32
+    },
+    {
+      "sec": 22,
+      "timestamp": "2026-12-16T18:13:51.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.08
+    },
+    {
+      "sec": 23,
+      "timestamp": "2026-12-16T18:13:52.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 1.33
+    },
+    {
+      "sec": 24,
+      "timestamp": "2026-12-16T18:13:53.000Z",
+      "vus": 100,
+      "rps": 198,
+      "avgMs": 0.87
+    },
+    {
+      "sec": 25,
+      "timestamp": "2026-12-16T18:13:54.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 1.1
+    },
+    {
+      "sec": 26,
+      "timestamp": "2026-12-16T18:13:55.000Z",
+      "vus": 100,
+      "rps": 198,
+      "avgMs": 0.87
+    },
+    {
+      "sec": 27,
+      "timestamp": "2026-12-16T18:13:56.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 0.95
+    },
+    {
+      "sec": 28,
+      "timestamp": "2026-12-16T18:13:57.000Z",
+      "vus": 100,
+      "rps": 196,
+      "avgMs": 0.98
+    },
+    {
+      "sec": 29,
+      "timestamp": "2026-12-16T18:13:58.000Z",
+      "vus": 100,
+      "rps": 198,
+      "avgMs": 1.29
+    },
+    {
+      "sec": 30,
+      "timestamp": "2026-12-16T18:13:59.000Z",
+      "vus": 100,
+      "rps": 198,
+      "avgMs": 0.95
+    },
+    {
+      "sec": 31,
+      "timestamp": "2026-12-16T18:14:00.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 0.94
+    },
+    {
+      "sec": 32,
+      "timestamp": "2026-12-16T18:14:01.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 0.88
+    },
+    {
+      "sec": 33,
+      "timestamp": "2026-12-16T18:14:02.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.23
+    },
+    {
+      "sec": 34,
+      "timestamp": "2026-12-16T18:14:03.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 0.96
+    },
+    {
+      "sec": 35,
+      "timestamp": "2026-12-16T18:14:04.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.12
+    },
+    {
+      "sec": 36,
+      "timestamp": "2026-12-16T18:14:05.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 0.94
+    },
+    {
+      "sec": 37,
+      "timestamp": "2026-12-16T18:14:06.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.26
+    },
+    {
+      "sec": 38,
+      "timestamp": "2026-12-16T18:14:07.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.01
+    },
+    {
+      "sec": 39,
+      "timestamp": "2026-12-16T18:14:08.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.09
+    },
+    {
+      "sec": 40,
+      "timestamp": "2026-12-16T18:14:09.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.18
+    },
+    {
+      "sec": 41,
+      "timestamp": "2026-12-16T18:14:10.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 0.9
+    },
+    {
+      "sec": 42,
+      "timestamp": "2026-12-16T18:14:11.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 0.85
+    },
+    {
+      "sec": 43,
+      "timestamp": "2026-12-16T18:14:12.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.25
+    },
+    {
+      "sec": 44,
+      "timestamp": "2026-12-16T18:14:13.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 0.93
+    },
+    {
+      "sec": 45,
+      "timestamp": "2026-12-16T18:14:14.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.26
+    },
+    {
+      "sec": 46,
+      "timestamp": "2026-12-16T18:14:15.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 0.92
+    },
+    {
+      "sec": 47,
+      "timestamp": "2026-12-16T18:14:16.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.07
+    },
+    {
+      "sec": 48,
+      "timestamp": "2026-12-16T18:14:17.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.08
+    },
+    {
+      "sec": 49,
+      "timestamp": "2026-12-16T18:14:18.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.26
+    },
+    {
+      "sec": 50,
+      "timestamp": "2026-12-16T18:14:19.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 0.85
+    },
+    {
+      "sec": 51,
+      "timestamp": "2026-12-16T18:14:20.000Z",
+      "vus": 100,
+      "rps": 196,
+      "avgMs": 1.04
+    },
+    {
+      "sec": 52,
+      "timestamp": "2026-12-16T18:14:21.000Z",
+      "vus": 100,
+      "rps": 197,
+      "avgMs": 1.08
+    },
+    {
+      "sec": 53,
+      "timestamp": "2026-12-16T18:14:22.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.15
+    },
+    {
+      "sec": 54,
+      "timestamp": "2026-12-16T18:14:23.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.01
+    },
+    {
+      "sec": 55,
+      "timestamp": "2026-12-16T18:14:24.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.45
+    },
+    {
+      "sec": 56,
+      "timestamp": "2026-12-16T18:14:25.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.03
+    },
+    {
+      "sec": 57,
+      "timestamp": "2026-12-16T18:14:26.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.38
+    },
+    {
+      "sec": 58,
+      "timestamp": "2026-12-16T18:14:27.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 0.93
+    },
+    {
+      "sec": 59,
+      "timestamp": "2026-12-16T18:14:28.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 1.3
+    },
+    {
+      "sec": 60,
+      "timestamp": "2026-12-16T18:14:29.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 1
+    },
+    {
+      "sec": 61,
+      "timestamp": "2026-12-16T18:14:30.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.45
+    },
+    {
+      "sec": 62,
+      "timestamp": "2026-12-16T18:14:31.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 0.98
+    },
+    {
+      "sec": 63,
+      "timestamp": "2026-12-16T18:14:32.000Z",
+      "vus": 100,
+      "rps": 198,
+      "avgMs": 0.97
+    },
+    {
+      "sec": 64,
+      "timestamp": "2026-12-16T18:14:33.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.47
+    },
+    {
+      "sec": 65,
+      "timestamp": "2026-12-16T18:14:34.000Z",
+      "vus": 100,
+      "rps": 198,
+      "avgMs": 1.31
+    },
+    {
+      "sec": 66,
+      "timestamp": "2026-12-16T18:14:35.000Z",
+      "vus": 100,
+      "rps": 197,
+      "avgMs": 1.12
+    },
+    {
+      "sec": 67,
+      "timestamp": "2026-12-16T18:14:36.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.15
+    },
+    {
+      "sec": 68,
+      "timestamp": "2026-12-16T18:14:37.000Z",
+      "vus": 100,
+      "rps": 194,
+      "avgMs": 1.35
+    },
+    {
+      "sec": 69,
+      "timestamp": "2026-12-16T18:14:38.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.8
+    },
+    {
+      "sec": 70,
+      "timestamp": "2026-12-16T18:14:39.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.8
+    },
+    {
+      "sec": 71,
+      "timestamp": "2026-12-16T18:14:40.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.2
+    },
+    {
+      "sec": 72,
+      "timestamp": "2026-12-16T18:14:41.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 1.06
+    },
+    {
+      "sec": 73,
+      "timestamp": "2026-12-16T18:14:42.000Z",
+      "vus": 100,
+      "rps": 199,
+      "avgMs": 1.1
+    },
+    {
+      "sec": 74,
+      "timestamp": "2026-12-16T18:14:43.000Z",
+      "vus": 100,
+      "rps": 200,
+      "avgMs": 2.53
+    },
+    {
+      "sec": 75,
+      "timestamp": "2026-12-16T18:14:44.000Z",
+      "vus": 100,
+      "rps": 194,
+      "avgMs": 1.8
+    },
+    {
+      "sec": 76,
+      "timestamp": "2026-12-16T18:14:45.000Z",
+      "vus": 93,
+      "rps": 176,
+      "avgMs": 0.97
+    },
+    {
+      "sec": 77,
+      "timestamp": "2026-12-16T18:14:46.000Z",
+      "vus": 83,
+      "rps": 156,
+      "avgMs": 1.06
+    },
+    {
+      "sec": 78,
+      "timestamp": "2026-12-16T18:14:47.000Z",
+      "vus": 73,
+      "rps": 135,
+      "avgMs": 1.15
+    },
+    {
+      "sec": 79,
+      "timestamp": "2026-12-16T18:14:48.000Z",
+      "vus": 63,
+      "rps": 116,
+      "avgMs": 1.25
+    },
+    {
+      "sec": 80,
+      "timestamp": "2026-12-16T18:14:49.000Z",
+      "vus": 53,
+      "rps": 95,
+      "avgMs": 1.26
+    },
+    {
+      "sec": 81,
+      "timestamp": "2026-12-16T18:14:50.000Z",
+      "vus": 43,
+      "rps": 74,
+      "avgMs": 1.22
+    },
+    {
+      "sec": 82,
+      "timestamp": "2026-12-16T18:14:51.000Z",
+      "vus": 32,
+      "rps": 54,
+      "avgMs": 0.94
+    },
+    {
+      "sec": 83,
+      "timestamp": "2026-12-16T18:14:52.000Z",
+      "vus": 22,
+      "rps": 35,
+      "avgMs": 1.49
+    },
+    {
+      "sec": 84,
+      "timestamp": "2026-12-16T18:14:53.000Z",
+      "vus": 12,
+      "rps": 15,
+      "avgMs": 1.02
+    },
+    {
+      "sec": 85,
+      "timestamp": "2026-12-16T18:14:54.000Z",
+      "vus": 2,
+      "rps": 1,
+      "avgMs": 0.9
+    }
+  ],
+  "resources": [
+    {
+      "timestamp": "2026-12-16T18:13:31.851Z",
+      "pid": 4436,
+      "memoryMB": 59.36,
+      "cpuSec": 0.688,
+      "cpuPct": 0
+    },
+    {
+      "timestamp": "2026-12-16T18:13:33.698Z",
+      "pid": 4436,
+      "memoryMB": 61.04,
+      "cpuSec": 0.781,
+      "cpuPct": 5
+    },
+    {
+      "timestamp": "2026-12-16T18:13:35.829Z",
+      "pid": 4436,
+      "memoryMB": 61.88,
+      "cpuSec": 0.938,
+      "cpuPct": 7.4
+    },
+    {
+      "timestamp": "2026-12-16T18:13:37.724Z",
+      "pid": 4436,
+      "memoryMB": 63.22,
+      "cpuSec": 1.172,
+      "cpuPct": 12.3
+    },
+    {
+      "timestamp": "2026-12-16T18:13:39.792Z",
+      "pid": 4436,
+      "memoryMB": 67.17,
+      "cpuSec": 1.453,
+      "cpuPct": 13.6
+    },
+    {
+      "timestamp": "2026-12-16T18:13:41.822Z",
+      "pid": 4436,
+      "memoryMB": 70.18,
+      "cpuSec": 1.688,
+      "cpuPct": 11.6
+    },
+    {
+      "timestamp": "2026-12-16T18:13:43.816Z",
+      "pid": 4436,
+      "memoryMB": 74.49,
+      "cpuSec": 2.047,
+      "cpuPct": 18
+    },
+    {
+      "timestamp": "2026-12-16T18:13:45.845Z",
+      "pid": 4436,
+      "memoryMB": 74.89,
+      "cpuSec": 2.297,
+      "cpuPct": 12.3
+    },
+    {
+      "timestamp": "2026-12-16T18:13:47.856Z",
+      "pid": 4436,
+      "memoryMB": 77.09,
+      "cpuSec": 2.641,
+      "cpuPct": 17.1
+    },
+    {
+      "timestamp": "2026-12-16T18:13:49.858Z",
+      "pid": 4436,
+      "memoryMB": 77.4,
+      "cpuSec": 2.953,
+      "cpuPct": 15.6
+    },
+    {
+      "timestamp": "2026-12-16T18:13:51.870Z",
+      "pid": 4436,
+      "memoryMB": 77.45,
+      "cpuSec": 3.219,
+      "cpuPct": 13.2
+    },
+    {
+      "timestamp": "2026-12-16T18:13:53.685Z",
+      "pid": 4436,
+      "memoryMB": 77.5,
+      "cpuSec": 3.438,
+      "cpuPct": 12.1
+    },
+    {
+      "timestamp": "2026-12-16T18:13:55.691Z",
+      "pid": 4436,
+      "memoryMB": 77.54,
+      "cpuSec": 3.719,
+      "cpuPct": 14
+    },
+    {
+      "timestamp": "2026-12-16T18:13:57.691Z",
+      "pid": 4436,
+      "memoryMB": 76.84,
+      "cpuSec": 3.969,
+      "cpuPct": 12.5
+    },
+    {
+      "timestamp": "2026-12-16T18:13:59.710Z",
+      "pid": 4436,
+      "memoryMB": 76.88,
+      "cpuSec": 4.172,
+      "cpuPct": 10.1
+    },
+    {
+      "timestamp": "2026-12-16T18:14:01.707Z",
+      "pid": 4436,
+      "memoryMB": 77.2,
+      "cpuSec": 4.375,
+      "cpuPct": 10.2
+    },
+    {
+      "timestamp": "2026-12-16T18:14:03.690Z",
+      "pid": 4436,
+      "memoryMB": 76.88,
+      "cpuSec": 4.562,
+      "cpuPct": 9.4
+    },
+    {
+      "timestamp": "2026-12-16T18:14:05.695Z",
+      "pid": 4436,
+      "memoryMB": 77.29,
+      "cpuSec": 4.766,
+      "cpuPct": 10.2
+    },
+    {
+      "timestamp": "2026-12-16T18:14:07.704Z",
+      "pid": 4436,
+      "memoryMB": 77.54,
+      "cpuSec": 5,
+      "cpuPct": 11.6
+    },
+    {
+      "timestamp": "2026-12-16T18:14:09.764Z",
+      "pid": 4436,
+      "memoryMB": 77.72,
+      "cpuSec": 5.219,
+      "cpuPct": 10.6
+    },
+    {
+      "timestamp": "2026-12-16T18:14:11.703Z",
+      "pid": 4436,
+      "memoryMB": 77.89,
+      "cpuSec": 5.406,
+      "cpuPct": 9.6
+    },
+    {
+      "timestamp": "2026-12-16T18:14:13.687Z",
+      "pid": 4436,
+      "memoryMB": 77.48,
+      "cpuSec": 5.625,
+      "cpuPct": 11
+    },
+    {
+      "timestamp": "2026-12-16T18:14:15.728Z",
+      "pid": 4436,
+      "memoryMB": 77.48,
+      "cpuSec": 5.859,
+      "cpuPct": 11.5
+    },
+    {
+      "timestamp": "2026-12-16T18:14:17.738Z",
+      "pid": 4436,
+      "memoryMB": 77.64,
+      "cpuSec": 6,
+      "cpuPct": 7
+    },
+    {
+      "timestamp": "2026-12-16T18:14:19.722Z",
+      "pid": 4436,
+      "memoryMB": 77.66,
+      "cpuSec": 6.203,
+      "cpuPct": 10.2
+    },
+    {
+      "timestamp": "2026-12-16T18:14:21.753Z",
+      "pid": 4436,
+      "memoryMB": 77.67,
+      "cpuSec": 6.453,
+      "cpuPct": 12.3
+    },
+    {
+      "timestamp": "2026-12-16T18:14:23.724Z",
+      "pid": 4436,
+      "memoryMB": 77.67,
+      "cpuSec": 6.594,
+      "cpuPct": 7.2
+    },
+    {
+      "timestamp": "2026-12-16T18:14:25.759Z",
+      "pid": 4436,
+      "memoryMB": 77.58,
+      "cpuSec": 6.844,
+      "cpuPct": 12.3
+    },
+    {
+      "timestamp": "2026-12-16T18:14:27.773Z",
+      "pid": 4436,
+      "memoryMB": 78.51,
+      "cpuSec": 7.094,
+      "cpuPct": 12.4
+    },
+    {
+      "timestamp": "2026-12-16T18:14:29.838Z",
+      "pid": 4436,
+      "memoryMB": 78.09,
+      "cpuSec": 7.422,
+      "cpuPct": 15.9
+    },
+    {
+      "timestamp": "2026-12-16T18:14:31.941Z",
+      "pid": 4436,
+      "memoryMB": 78.17,
+      "cpuSec": 7.672,
+      "cpuPct": 11.9
+    },
+    {
+      "timestamp": "2026-12-16T18:14:33.886Z",
+      "pid": 4436,
+      "memoryMB": 79.25,
+      "cpuSec": 7.922,
+      "cpuPct": 12.9
+    },
+    {
+      "timestamp": "2026-12-16T18:14:35.943Z",
+      "pid": 4436,
+      "memoryMB": 79.7,
+      "cpuSec": 8.188,
+      "cpuPct": 12.9
+    },
+    {
+      "timestamp": "2026-12-16T18:14:37.974Z",
+      "pid": 4436,
+      "memoryMB": 78.5,
+      "cpuSec": 8.438,
+      "cpuPct": 12.3
+    },
+    {
+      "timestamp": "2026-12-16T18:14:39.957Z",
+      "pid": 4436,
+      "memoryMB": 78.09,
+      "cpuSec": 8.828,
+      "cpuPct": 19.7
+    },
+    {
+      "timestamp": "2026-12-16T18:14:41.969Z",
+      "pid": 4436,
+      "memoryMB": 84.44,
+      "cpuSec": 9.062,
+      "cpuPct": 11.6
+    },
+    {
+      "timestamp": "2026-12-16T18:14:43.941Z",
+      "pid": 4436,
+      "memoryMB": 91.38,
+      "cpuSec": 9.297,
+      "cpuPct": 11.9
+    },
+    {
+      "timestamp": "2026-12-16T18:14:45.970Z",
+      "pid": 4436,
+      "memoryMB": 92.2,
+      "cpuSec": 9.453,
+      "cpuPct": 7.7
+    },
+    {
+      "timestamp": "2026-12-16T18:14:48.013Z",
+      "pid": 4436,
+      "memoryMB": 92.22,
+      "cpuSec": 9.594,
+      "cpuPct": 6.9
+    },
+    {
+      "timestamp": "2026-12-16T18:14:50.000Z",
+      "pid": 4436,
+      "memoryMB": 92.55,
+      "cpuSec": 9.75,
+      "cpuPct": 7.9
+    },
+    {
+      "timestamp": "2026-12-16T18:14:51.862Z",
+      "pid": 4436,
+      "memoryMB": 92.57,
+      "cpuSec": 9.781,
+      "cpuPct": 1.7
+    },
+    {
+      "timestamp": "2026-12-16T18:14:53.814Z",
+      "pid": 4436,
+      "memoryMB": 92.59,
+      "cpuSec": 9.844,
+      "cpuPct": 3.2
+    }
+  ],
+  "cleanup": {
+    "reportsBefore": 57,
+    "reportsAfter": 57,
+    "citizensBefore": 26,
+    "citizensAfter": 26,
+    "testReportId": "CIVIC-2026-5309",
+    "testCitizenEmail": "load_cit_1797444806720@example.com",
+    "testFixerEmail": "load_fix_1797444806720@gcc.gov.in",
+    "reportDeleted": true,
+    "citizenDeleted": true,
+    "postLoadHealthStatus": 200,
+    "reportCleanupNote": "Cleaned post-run (API DELETE hit 429 rate limit)",
+    "fixerDeleted": true
+  }
+}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicLens — Google Sign-In</title>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="./firebase-config.js"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px; max-width: 380px; width: 100%; text-align: center; }
+    button, .ret-btn { display: block; width: 100%; box-sizing: border-box; background: #ffffff; color: #0f172a; font-weight: 700; border: none; border-radius: 10px; padding: 13px; font-size: 15px; cursor: pointer; margin-top: 14px; text-decoration: none; }
+    .ret-btn { background: #0d9488; color: #ffffff; display: none; }
+    .err { color: #f87171; font-size: 13px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>🔍 CivicLens</h2>
+    <p id="status">Tap below to sign in with your Google account and return to Expo Go.</p>
+    <button id="btnGoogle">G  Continue with Google</button>
+    <a id="btnReturn" class="ret-btn" href="#">Return to CivicLens App →</a>
+    <p id="err" class="err"></p>
+  </div>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const paramRedirect = params.get('redirect');
+    if (paramRedirect) sessionStorage.setItem('cl_expo_redirect', paramRedirect);
+    const returnUrl = paramRedirect || sessionStorage.getItem('cl_expo_redirect') || 'exp://192.168.1.13:8081/--/auth';
+
+    function finishWithUser(u) {
+      if (!u) return;
+      const target = new URL(returnUrl);
+      target.searchParams.set('uid', u.uid || '');
+      target.searchParams.set('email', u.email || '');
+      target.searchParams.set('name', u.displayName || '');
+      const finalUrl = target.toString();
+      document.getElementById('status').textContent = 'Signed in as ' + (u.email || 'Citizen') + '. Returning to Expo Go...';
+      document.getElementById('btnGoogle').style.display = 'none';
+      const ret = document.getElementById('btnReturn');
+      ret.href = finalUrl;
+      ret.style.display = 'block';
+      window.location.replace(finalUrl);
+    }
+
+    firebase.auth().getRedirectResult().then((res) => {
+      if (res && res.user) finishWithUser(res.user);
+    }).catch((e) => {
+      document.getElementById('err').textContent = e.message || '';
+    });
+
+    document.getElementById('btnGoogle').addEventListener('click', async () => {
+      document.getElementById('err').textContent = '';
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        const result = await firebase.auth().signInWithPopup(provider);
+        finishWithUser(result.user);
+      } catch (e) {
+        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+          await firebase.auth().signInWithRedirect(provider);
+        } else {
+          document.getElementById('err').textContent = e.message || 'Google Sign-In failed.';
+        }
+      }
+    });
+  </script>
+</body>
+</html>

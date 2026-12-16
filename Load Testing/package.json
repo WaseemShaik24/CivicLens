@@ -1,0 +1,12 @@
+{
+  "name": "civiclens-load-tests",
+  "version": "1.0.0",
+  "description": "Phase 4 k6 Load and Performance Testing Framework for CivicLens",
+  "private": true,
+  "scripts": {
+    "load": "node run-load-test.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

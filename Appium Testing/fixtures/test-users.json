@@ -1,0 +1,6 @@
+{
+  "citizenPrefix": "app_cit",
+  "fixerPrefix": "app_fix",
+  "defaultCitizenPassword": "AppTestPass#2026",
+  "defaultFixerPassword": "AppFixerPass#2026"
+}

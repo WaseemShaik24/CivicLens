@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - CivicLens</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0284c7">
+  <script>
+    (function enforceCitizenAuth() {
+      if (!localStorage.getItem('civiclens_user')) {
+        document.documentElement.style.display = 'none';
+        window.location.replace('login.html');
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header class="navbar">
+    <div class="logo-container">
+      <a href="#" onclick="event.preventDefault(); window.scrollTo({top: 0, behavior: 'smooth'});" style="text-decoration: none; display: flex; align-items: center; gap: 12px; cursor: pointer;">
+        <div class="logo-icon">🔍</div>
+        <div class="logo-text">
+          <h1>CivicLens</h1>
+          <p>AI Infrastructure Auditor &amp; Complaint System</p>
+        </div>
+      </a>
+    </div>
+    <div class="nav-status">
+      <div id="userProfileNav" style="display: flex; align-items: center; gap: 10px;">
+        <span id="userEmailBadge" style="display: none; font-size: 0.85rem; font-weight: 600; color: #38bdf8; background: rgba(56, 189, 248, 0.12); padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(56, 189, 248, 0.3);">
+          👤 <span id="navEmailText">Guest User</span>
+        </span>
+        <a href="login.html" class="btn-auth" style="text-decoration: none;" id="btnAuthToggle">Sign In / Register</a>
+        <button id="btnLogout" class="btn-auth" style="display: none; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; cursor: pointer; padding: 8px 16px; border-radius: 12px; font-weight: 600;" onclick="handleUserLogout()">
+          🚪 Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- App Layout -->
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <ul class="nav-menu">
+        <li class="nav-item active" data-tab="tab-feed">
+          <span>📰</span> Community Feed
+        </li>
+        <li class="nav-item" data-tab="tab-map">
+          <span>🗺️</span> Issue Map
+        </li>
+        <li class="nav-item" data-tab="tab-report">
+          <span>📷</span> Report New Issue
+        </li>
+        <li class="nav-item" data-tab="tab-docket">
+          <span>📜</span> Complaint Docket Ticket
+        </li>
+        <li class="nav-item" data-tab="tab-history">
+          <span>📚</span> Ticket History
+        </li>
+        <li class="nav-item" data-tab="tab-analytics">
+          <span>📊</span> AI Analytics &amp; Clusters
+        </li>
+        <li class="nav-item" data-tab="tab-ranking">
+          <span>🏆</span> Community Ranking
+        </li>
+        <li class="nav-item" data-tab="tab-profile">
+          <span>👤</span> Profile &amp; Settings
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+
+      <!-- TAB 1: COMMUNITY FEED -->
+      <section id="tab-feed" class="tab-pane active">
+        <div class="section-header">
+          <h2>Community Infrastructure Feed</h2>
+          <button class="btn-primary" onclick="switchTab('tab-report')">
+            <span>+</span> Report New Issue
+          </button>
+        </div>
+
+        <div class="filter-chips">
+          <button class="chip active" onclick="filterFeed('all', this)">All Issues</button>
+          <button class="chip" onclick="filterFeed('manhole', this)">🕳️ Open Manholes</button>
+          <button class="chip" onclick="filterFeed('pothole', this)">Potholes</button>
+          <button class="chip" onclick="filterFeed('waste', this)">Waste &amp; Trash</button>
+          <button class="chip" onclick="filterFeed('streetlight', this)">Streetlights</button>
+          <button class="chip" onclick="filterFeed('water', this)">Water Leaks</button>
+        </div>
+
+        <!-- Feed Search, Lifecycle Status Filter & Priority Sort Toolbar -->
+        <div class="feed-toolbar">
+          <input type="search" id="feedSearchInput" name="civic_feed_search_query" class="form-control feed-search-input" placeholder="🔍 Search issues by title, street, ticket ID, or department..." autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="search" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');" ontouchstart="this.removeAttribute('readonly');" oninput="this.dataset.userTyped='1'; renderFeedCards()">
+          <select id="feedStatusFilter" class="form-control feed-select" onchange="renderFeedCards()">
+            <option value="all">All Stages</option>
+            <option value="FILED">1. Filed (Reported)</option>
+            <option value="VERIFICATION_NEEDED">2. Verification Needed</option>
+            <option value="ACTIVE">3. Active</option>
+            <option value="ACTION_SEEN">4. Action Seen</option>
+            <option value="RESOLVED">5. Resolved / Cleared</option>
+            <option value="COMMUNITY_CLEARED">✓ Community Verified Cleared</option>
+          </select>
+          <select id="feedSortSelect" class="form-control feed-select" onchange="renderFeedCards()">
+            <option value="recent">🕒 Most Recent</option>
+            <option value="upvotes">👍 Most Upvoted</option>
+            <option value="severity">🔥 Highest Severity</option>
+          </select>
+        </div>
+
+        <div class="cards-grid" id="feedCardsGrid">
+          <!-- Feed Cards rendered dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- TAB 2: GEOTAGGED MAP VIEW -->
+      <section id="tab-map" class="tab-pane">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2 style="margin: 0;">Geotagged Civic Issue Map</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 2px;">Real-time interactive Google / OpenStreetMap tile map with live defect markers &amp; GPS coordinates.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span id="mapIssueCountBadge" style="font-size: 0.85rem; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.12); padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(56, 189, 248, 0.3);">
+              📍 <span id="mapCountText">0 Issues Mapped</span>
+            </span>
+          </div>
+        </div>
+
+        <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.25rem;">
+          <!-- Map Controls Toolbar -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 1rem;">
+            <!-- Category Filters -->
+            <div class="filter-chips" style="margin-bottom: 0;">
+              <button class="chip active" onclick="filterMapCategory('all', this)">All</button>
+              <button class="chip" onclick="filterMapCategory('manhole', this)">🕳️ Open Manholes</button>
+              <button class="chip" onclick="filterMapCategory('pothole', this)">Potholes</button>
+              <button class="chip" onclick="filterMapCategory('waste', this)">Waste</button>
+              <button class="chip" onclick="filterMapCategory('streetlight', this)">Streetlights</button>
+              <button class="chip" onclick="filterMapCategory('water', this)">Water Leaks</button>
+            </div>
+
+            <!-- Map Layer Switcher & GPS Controls -->
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <select id="mapStyleSelect" onchange="changeMapStyle(this.value)" style="background: rgba(15, 23, 42, 0.8); color: #f8fafc; border: 1px solid var(--border-color); padding: 7px 12px; border-radius: 10px; font-size: 0.85rem; cursor: pointer; font-family: var(--font-main);">
+                <option value="streets" selected>🗺️ OpenStreetMap Streets</option>
+                <option value="satellite">🛰️ Google Hybrid Satellite</option>
+                <option value="dark">🌃 Sleek Dark Canvas</option>
+                <option value="osm">🛣️ OpenStreetMap Standard</option>
+              </select>
+
+              <button onclick="centerMapUserLocation()" title="Find My Location" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); color: #38bdf8; padding: 7px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 600; display: flex; align-items: center; gap: 6px;">
+                🎯 Recenter
+              </button>
+
+              <button id="btnToggleHeatmap" onclick="toggleMapHeatmap()" title="Toggle City Risk Zone Heatmap" style="background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.35); color: #fda4af; padding: 7px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                🔥 Risk Heatmap: OFF
+              </button>
+            </div>
+          </div>
+
+          <!-- Leaflet Interactive Map Container -->
+          <div id="leafletMap" style="width: 100%; height: 530px; border-radius: 14px; border: 1px solid var(--border-color); overflow: hidden; z-index: 1;"></div>
+          
+          <p style="color: var(--text-muted); margin-top: 10px; font-size: 0.85rem; text-align: center;">
+            💡 Click any map marker pin to inspect issue photo, GPS coordinates, severity, and ticket docket.
+          </p>
+        </div>
+      </section>
+
+      <!-- TAB 3: NEW REPORT & LOCAL AI CLASSIFIER -->
+      <section id="tab-report" class="tab-pane">
+        <div class="section-header">
+          <h2>Report Civic Infrastructure Defect</h2>
+        </div>
+
+        <div class="report-form-grid">
+          <!-- Photo Upload & AI Trigger Card -->
+          <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem;">
+            <h3 style="margin-bottom: 1rem; font-family: var(--font-display);">1. Photo Evidence</h3>
+            
+            <div class="dropzone" id="dropzone" style="cursor: pointer;" onclick="document.getElementById('photoFileInput').click()">
+              <input type="file" id="photoFileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+              <div id="previewContainer">
+                <div style="font-size: 40px; margin-bottom: 8px;">📷</div>
+                <p style="font-weight: 600;">Drag &amp; Drop Photo or Click to Upload</p>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Supports JPEG, PNG, WEBP</p>
+              </div>
+            </div>
+
+            <p style="text-align: center; margin-top: 12px; font-size: 0.85rem; color: var(--text-muted);">Or select a quick 1-click test sample:</p>
+            <div class="sample-presets">
+              <img src="assets/manhole.jpg" class="preset-thumb" onclick="loadPreset('manhole')" title="Open Manhole Defect">
+              <img src="assets/pothole.jpg" class="preset-thumb" onclick="loadPreset('pothole')" title="Pothole Sample">
+              <img src="assets/waste.jpg" class="preset-thumb" onclick="loadPreset('waste')" title="Waste Accumulation">
+              <img src="assets/streetlight.jpg" class="preset-thumb" onclick="loadPreset('streetlight')" title="Streetlight Failure">
+            </div>
+
+            <button class="btn-primary" id="btnRunAi" style="width: 100%; margin-top: 1.5rem; justify-content: center; background: linear-gradient(135deg, #0284c7, #2563eb);" onclick="runLocalAiAnalysis()">
+              <span>⚡</span> Analyze Photo with CivicLens AI
+            </button>
+            <div id="aiAnalysisStatus" style="margin-top: 12px; font-size: 0.85rem; color: #94a3b8; text-align: center; background: rgba(15,23,42,0.6); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);"></div>
+          </div>
+
+          <!-- AI Classification Details Form -->
+          <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.5rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+              <h3 style="margin: 0; font-family: var(--font-display);">2. AI Audit Results</h3>
+              <span id="aiProviderBadge" style="display: none; font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; letter-spacing: 0.03em;"></span>
+            </div>
+            
+            <div id="auditPhotoContainer" style="margin-bottom: 1.2rem; text-align: center;">
+              <div style="padding: 2.25rem 1rem; border: 2px dashed rgba(255,255,255,0.12); border-radius: 12px; text-align: center; color: #64748b; background: rgba(15,23,42,0.4);">
+                <div style="font-size: 32px; margin-bottom: 6px;">📷</div>
+                <p style="font-size: 0.9rem; font-weight: 600; color: #94a3b8; margin-bottom: 4px;">No Photo Evidence Selected Yet</p>
+                <small style="font-size: 0.78rem; color: #64748b;">Upload a photo or select a test sample on Card 1 to run AI Audit Analysis.</small>
+              </div>
+            </div>
+            
+            <form id="reportForm" onsubmit="handleReportSubmit(event)">
+              <!-- Voice-to-Text Complaint Intake Bar -->
+              <div style="margin-bottom: 1rem; padding: 10px 12px; background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.3); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <div style="font-size: 0.82rem; color: #e2e8f0;">
+                  <strong style="color: #c084fc;">🎤 Voice-to-Text Intake</strong>
+                  <div id="voiceStatusText" style="font-size: 0.75rem; color: #94a3b8;">Speak your complaint to auto-fill category, title &amp; description</div>
+                </div>
+                <button type="button" id="btnVoiceIntake" onclick="startVoiceComplaintIntake()" style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; border: none; padding: 8px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer; white-space: nowrap;">
+                  🎙️ Speak Complaint
+                </button>
+              </div>
+
+              <div class="form-group">
+                <label>Issue Category</label>
+                <select id="inputCategory" class="form-control" onchange="handleCategoryDropdownChange(event)" required>
+                  <option value="Potholes">🛣️ Potholes / Road Surface Damage</option>
+                  <option value="Waste">🗑️ Waste &amp; Trash Accumulation</option>
+                  <option value="Streetlights">💡 Streetlights &amp; Utility Poles</option>
+                  <option value="Open Manholes">🕳️ Open Manholes &amp; Drain Covers</option>
+                  <option value="Water Leaks">💧 Water Leaks &amp; Flooding</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Severity Level</label>
+                <select id="inputSeverity" class="form-control">
+                  <option value="CRITICAL">CRITICAL</option>
+                  <option value="HIGH" selected>HIGH</option>
+                  <option value="MEDIUM">MEDIUM</option>
+                  <option value="LOW">LOW</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label>Title / Headline</label>
+                <input type="text" id="inputTitle" class="form-control" placeholder="Headline summary" required>
+              </div>
+
+              <div class="form-group">
+                <label>AI Description &amp; Technical Notes</label>
+                <textarea id="inputDescription" class="form-control" rows="3" required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>Target Municipal Authority</label>
+                <input type="text" id="inputDepartment" class="form-control" placeholder="e.g. Department of Public Works">
+              </div>
+
+              <div class="form-group">
+                <label>Location &amp; Geotag Address</label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <input type="text" id="inputAddress" class="form-control" placeholder="Search street, area, or landmark..." value="Anna Salai, T. Nagar, Chennai, Tamil Nadu, India" style="flex: 1; min-width: 180px;" required>
+                  <button type="button" onclick="searchLocationAddress()" style="background: rgba(37, 99, 235, 0.2); border: 1px solid rgba(56, 189, 248, 0.4); color: #93c5fd; padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                    🔍 Search
+                  </button>
+                  <button type="button" onclick="getCurrentGpsLocation()" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); color: #38bdf8; padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                    📡 Refresh GPS
+                  </button>
+                </div>
+                <div id="locationSearchResults" style="display: none; margin-top: 8px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 10px; overflow: hidden;"></div>
+                <input type="hidden" id="inputLat" value="13.0827">
+                <input type="hidden" id="inputLng" value="80.2707">
+                <div id="liveGpsBadge" style="margin-top: 8px; font-size: 0.82rem; color: #38bdf8; font-weight: 600; display: flex; align-items: center; justify-content: space-between; background: rgba(56, 189, 248, 0.08); padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.25);">
+                  <span>📍 Real-Time Geotag Coordinates:</span>
+                  <span id="liveGpsText" style="font-family: monospace; font-weight: 700; color: #2dd4bf;">13.0827° N, 80.2707° E (Chennai)</span>
+                </div>
+                <div style="margin-top: 8px;">
+                  <button type="button" id="btnTogglePinPicker" onclick="toggleReportPinPicker()" style="width: 100%; background: rgba(13, 148, 136, 0.14); border: 1px solid rgba(13, 148, 136, 0.4); color: #2dd4bf; padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer;">
+                    🗺️ Pick Exact Location on Map (Click-to-Pin)
+                  </button>
+                  <div id="reportPickerMapWrap" style="display: none; margin-top: 8px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(56, 189, 248, 0.35);">
+                    <div id="reportPickerMap" style="width: 100%; height: 220px;"></div>
+                    <div style="background: rgba(15,23,42,0.9); padding: 6px 10px; font-size: 0.75rem; color: #94a3b8; text-align: center;">Click anywhere on the map to pin the exact defect coordinates &amp; auto-fill address.</div>
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary" style="width: 100%; justify-content: center;">
+                <span>📋</span> Submit &amp; Generate Official Complaint Docket
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: OFFICIAL COMPLAINT DOCKET -->
+      <section id="tab-docket" class="tab-pane">
+        <div class="section-header">
+          <div>
+            <h2>Official Municipal Complaint Docket Ticket</h2>
+            <p style="color: #94a3b8; font-size: 0.85rem;">Official municipal tracking reference &amp; formal exportable complaint letter</p>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn-primary" onclick="copyFormalComplaintText()" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8;">
+              📋 Copy Letter Text
+            </button>
+            <button class="btn-primary" onclick="window.print()">
+              🖨️ Print / Export PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Complaint Tickets Selector Registry Bar (Full Width Above Docket Paper) -->
+        <div id="docketSelectorBar" style="margin-bottom: 1.75rem; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 1.25rem; width: 100%; max-width: 850px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+            <h3 style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; color: #f8fafc; margin: 0; display: flex; align-items: center; gap: 8px;">
+              📋 Active Complaint Tickets Registry <span id="docketCountBadge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8; font-size: 0.8rem; padding: 2px 10px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.4);">0 Tickets</span>
+            </h3>
+            <small style="color: #94a3b8; font-size: 0.8rem;">Click any ticket to view or withdraw independently</small>
+          </div>
+          <div id="docketSelectorList" style="display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin;">
+            <!-- Dynamically rendered ticket selector chips -->
+          </div>
+        </div>
+
+        <div style="max-width: 850px; background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 20px; padding: 2.25rem; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6); backdrop-filter: blur(20px);" id="printableLetter" class="docket-paper printable-letter">
+          <!-- Ticket Header -->
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 1.25rem; margin-bottom: 1.5rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 28px;">🏛️</span>
+                <div>
+                  <h3 style="font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; color: #f8fafc; margin: 0;">GREATER CHENNAI CORPORATION (GCC)</h3>
+                  <p style="font-size: 0.8rem; color: #38bdf8; font-weight: 600; margin-top: 2px;">Municipal Infrastructure Audit &amp; Public Grievance Docket</p>
+                </div>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div style="display: flex; align-items: center; gap: 8px; justify-content: flex-end;">
+                <span style="background: linear-gradient(135deg, #0284c7, #2563eb); color: #ffffff; padding: 8px 16px; border-radius: 12px; font-weight: 800; font-size: 0.95rem; font-family: monospace; letter-spacing: 0.5px; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.4);" id="docketTicketId">GCC-2026-CH-1094</span>
+                <button id="btnWithdrawCurrentDocket" onclick="withdrawReport(document.getElementById('docketTicketId').innerText.trim())" style="background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 8px 14px; border-radius: 12px; font-weight: 700; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s;">
+                  🗑️ Withdraw Issue
+                </button>
+              </div>
+              <div style="font-size: 0.72rem; color: #64748b; margin-top: 6px; font-weight: 600;" id="docketTimestamp">20 August 2026</div>
+            </div>
+          </div>
+
+          <!-- Ticket Key Metadata Grid -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; background: rgba(30, 41, 59, 0.6); padding: 1.25rem; border-radius: 14px; border: 1px solid rgba(255,255,255,0.08);">
+            <div>
+              <span style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">Issue Category</span>
+              <div id="docketCategory" style="font-weight: 700; color: #f8fafc; font-size: 0.95rem;">Pothole &amp; Road Surface Damage</div>
+            </div>
+            <div>
+              <span style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">Assigned Severity</span>
+              <div id="docketSeverity" style="font-weight: 800; color: #f97316; font-size: 0.95rem;">HIGH SEVERITY</div>
+            </div>
+            <div>
+              <span style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">Target Municipal Authority</span>
+              <div id="docketDepartment" style="font-weight: 600; color: #cbd5e1; font-size: 0.9rem;">Greater Chennai Corporation (GCC)</div>
+            </div>
+            <div>
+              <span style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px;">Street Location &amp; Geotag</span>
+              <div id="docketAddress" style="font-weight: 600; color: #cbd5e1; font-size: 0.85rem;">Anna Salai, Mount Road, Chennai, TN, India</div>
+              <div id="docketCoordinatesDisplay" style="font-size: 0.8rem; color: #2dd4bf; font-weight: 700; margin-top: 2px;">📍 GPS: 13.0604° N, 80.2496° E</div>
+            </div>
+          </div>
+
+          <!-- Transparent 5-Stage Lifecycle, Before/After Proof & Community Clearance Panel -->
+          <div id="docketLifecyclePanel" style="display: none; margin-bottom: 1.5rem; background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 14px; padding: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+              <span style="font-size: 0.82rem; font-weight: 700; color: #38bdf8; text-transform: uppercase;">🔄 Transparent Issue Lifecycle &amp; Clearance Proof</span>
+              <span id="docketClearanceStatusBadge" style="font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; background: rgba(56,189,248,0.15); color: #38bdf8;">STAGE: FILED</span>
+            </div>
+            <div id="docketLifecycleStepper" class="lifecycle-stepper"></div>
+            <div id="docketBeforeAfterBox" style="display: none; margin-top: 14px;"></div>
+            <div id="docketAllowanceBox" style="display: none; margin-top: 12px;"></div>
+            <div id="docketAcknowledgementsList" style="margin-top: 12px;"></div>
+            <div style="margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap;" class="docket-action-controls">
+              <button id="btnDocketAckClearance" type="button" onclick="openClearanceAckModal(document.getElementById('docketTicketId').innerText.trim())" style="background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(16, 185, 129, 0.5); color: #34d399; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer;">
+                ✅ Acknowledge Clearance (Community Proof)
+              </button>
+            </div>
+          </div>
+
+          <!-- Formal Complaint Letter Box -->
+          <div style="background: rgba(15, 23, 42, 0.98); border-left: 4px solid #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 14px; padding: 1.5rem; position: relative;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 8px;">
+              <span style="font-size: 0.78rem; color: #38bdf8; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">📄 OFFICIAL FORMAL MUNICIPAL COMPLAINT LETTER</span>
+              <span style="font-size: 0.75rem; background: rgba(52, 211, 153, 0.15); color: #34d399; padding: 3px 10px; border-radius: 10px; font-weight: 700; border: 1px solid rgba(52, 211, 153, 0.3);">✨ AI AUDIT VERIFIED</span>
+            </div>
+            <pre id="docketDescription" style="font-family: 'Inter', monospace, sans-serif; font-size: 0.88rem; color: #e2e8f0; white-space: pre-wrap; line-height: 1.65; margin: 0; word-break: break-word;">FORMAL CIVIC COMPLAINT LETTER &amp; MUNICIPAL AUDIT REPORT
+Official Audit Reference: GCC-2026-CH-1094
+Date of Filing: 20 August 2026
+
+TO,
+The Executive Engineer / Zonal Officer,
+Greater Chennai Corporation (GCC) - Public Works Department,
+Zone 9 (T. Nagar / Anna Salai Division), Chennai, Tamil Nadu, India.
+
+SUBJECT: Formal Notice &amp; Immediate Remedial Directive Request for Severe Pothole &amp; Road Surface Fracture on Anna Salai.
+
+Respected Officer,
+
+I am writing this formal municipal complaint letter to bring to your immediate attention a critical civic infrastructure defect identified during a routine community audit located at:
+📍 Location: Anna Salai, Mount Road, T. Nagar, Chennai, Tamil Nadu, India
+🌐 High-Precision Geotag GPS: 13.0604° N, 80.2496° E
+
+1. AUDIT FINDINGS &amp; CLASSIFICATION:
+- Issue Category: Pothole &amp; Road Surface Damage
+- Municipal Priority &amp; Severity: HIGH SEVERITY / STRUCTURAL ROAD HAZARD
+- Technical Diagnostics: High-risk sub-surface asphalt fracture exceeding 6.5 inches depth, causing severe structural erosion across the active traffic lane.
+- Inspection Engine: Dual-Stream AI Vision Inspection (ResNet50 CV Feature Extractor + Local AI (Gemma 3) Multimodal Engine - 97.8% Verified Match).
+
+2. PUBLIC RISK ASSESSMENT &amp; COMMUNITY IMPACT:
+This unchecked road cavity poses an immediate life-threatening hazard to two-wheeler commuters, cyclists, and vehicular traffic, especially during peak hours and monsoon waterlogging. It has already caused multiple vehicle suspension damages and emergency traffic slowdowns.
+
+3. REQUIRED MUNICIPAL ACTION &amp; RESOLUTION DIRECTIVES:
+I hereby request the Municipal Authority to execute the following immediate actions:
+a) Deploy an emergency road inspection and repair crew from GCC Public Works within 24 hours.
+b) Install reflective safety barricades and hazard warning signages around the defect site immediately.
+c) Complete permanent bitumen resurfacing and cold-mix asphalt patch restoration within 48 hours.
+
+We anticipate your prompt official acknowledgment and action. Progress will be tracked live via the CivicLens Community Audit Portal.</pre>
+
+            <!-- Evidence Photo Attachment (Placed after description and before signature) -->
+            <div id="docketEvidencePhotoBox" style="margin: 1.25rem 0; text-align: center; background: rgba(30, 41, 59, 0.4); border: 1px dashed rgba(56, 189, 248, 0.3); border-radius: 12px; padding: 12px; page-break-inside: avoid; break-inside: avoid;">
+              <img id="docketEvidenceImg" src="https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=600&q=80" alt="Photo Evidence" style="max-width: 100%; max-height: 280px; height: auto; object-fit: contain; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 4px 16px rgba(0,0,0,0.5);" />
+              <div id="docketPhotoCaption" style="margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: #38bdf8;">Photo Evidence</div>
+              <div id="docketPhotoGeotag" style="font-size: 0.75rem; color: #2dd4bf; font-family: monospace; font-weight: 600; margin-top: 2px;">📍 GPS Geotag: 13.0604° N, 80.2496° E</div>
+            </div>
+
+            <pre id="docketSignature" style="font-family: 'Inter', monospace, sans-serif; font-size: 0.88rem; color: #e2e8f0; white-space: pre-wrap; line-height: 1.65; margin: 0; word-break: break-word;">Yours faithfully,
+Citizen Auditor (Verified via CivicLens System)
+Tracking Docket Ticket: GCC-2026-CH-1094</pre>
+          </div>
+
+          <!-- AI Before/After Proof Audit & Two-Way Ticket Comments -->
+          <div id="docketAiProofAuditBox" style="display: none; margin-top: 1rem; padding: 12px 14px; border-radius: 12px; background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35);"></div>
+
+          <div id="docketCommentsSection" style="margin-top: 1.25rem; padding: 14px; border-radius: 14px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(255, 255, 255, 0.1);">
+            <div style="font-weight: 700; color: #38bdf8; font-size: 0.9rem; margin-bottom: 10px;">💬 Live Citizen &amp; Municipal Officer Discussion</div>
+            <div id="docketCommentsList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; max-height: 220px; overflow-y: auto;"></div>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="docketCommentInput" class="form-control" placeholder="Add a landmark tip, update, or reply to the field officer..." style="flex: 1;" onkeydown="if(event.key==='Enter'){event.preventDefault();submitCitizenTicketComment();}">
+              <button type="button" onclick="submitCitizenTicketComment()" class="btn-primary" style="padding: 8px 16px; font-size: 0.84rem;">Send</button>
+            </div>
+          </div>
+
+          <!-- Bottom Action Controls inside Ticket Paper -->
+          <div class="docket-action-controls" style="margin-top: 1.5rem; display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap;">
+            <button onclick="copyFormalComplaintText()" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer;">
+              📋 Copy Letter Text
+            </button>
+            <button onclick="window.print()" style="background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer;">
+              🖨️ Print / Export PDF
+            </button>
+            <button id="btnWithdrawCurrentDocketBottom" onclick="withdrawReport(document.getElementById('docketTicketId').innerText.trim())" style="background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 10px 18px; border-radius: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+              🗑️ Withdraw Issue
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: TICKET HISTORY (CLEARED BY BOTH SIDES - READ-ONLY ARCHIVE) -->
+      <section id="tab-history" class="tab-pane">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>Cleared Ticket History (Immutable Archive)</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Issues resolved by a Government Fixer and acknowledged by Citizens. Archived tickets are permanently read-only.</p>
+          </div>
+          <span id="historyCountBadge" style="font-size: 0.84rem; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.14); padding: 6px 14px; border-radius: 20px; border: 1px solid rgba(16, 185, 129, 0.4);">
+            0 Archived Tickets
+          </span>
+        </div>
+        <div id="historyDetailView" style="display: none; margin-bottom: 1.5rem;"></div>
+        <div class="cards-grid" id="historyCardsGrid"></div>
+      </section>
+
+      <!-- TAB: COMMUNITY RANKING & LEADERBOARD -->
+      <section id="tab-ranking" class="tab-pane">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>🏆 Community Citizen Ranking &amp; Leaderboard</h2>
+            <p style="color: #94a3b8; font-size: 0.85rem;">Earn Civic Reputation points by reporting defects, confirming issues, and acknowledging clearances</p>
+          </div>
+          <button type="button" class="btn-primary" onclick="loadCommunityLeaderboard()" style="background: rgba(251, 191, 36, 0.16); border: 1px solid rgba(251, 191, 36, 0.45); color: #fde68a;">
+            🔄 Refresh Rankings
+          </button>
+        </div>
+
+        <div class="profile-shell" style="max-width: 960px;">
+          <div id="rankingMyStandingCard" class="profile-hero-card"></div>
+
+          <div class="profile-card">
+            <div style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.65rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <h3 style="font-family: var(--font-display); font-size: 1.08rem; color: #f8fafc; margin: 0;">🎖️ Civic Rank Tiers &amp; Points Guide</h3>
+              <small style="color: #94a3b8;">+25 Report • +30 Cleared • +20 Clearance Ack • +5 Upvote</small>
+            </div>
+            <div id="rankingTiersLegend" class="ranking-tiers-grid"></div>
+          </div>
+
+          <div id="rankingPodiumGrid" class="ranking-podium-grid"></div>
+
+          <div class="profile-card">
+            <div style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.65rem; display: flex; justify-content: space-between; align-items: center;">
+              <h3 style="font-family: var(--font-display); font-size: 1.08rem; color: #f8fafc; margin: 0;">📋 All Community Members by Rank</h3>
+              <span id="rankingTotalMembersBadge" style="font-size: 0.78rem; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.12); padding: 4px 10px; border-radius: 14px;">0 Citizens</span>
+            </div>
+            <div id="rankingLeaderboardList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: PROFILE & SETTINGS -->
+      <section id="tab-profile" class="tab-pane">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>Citizen Profile &amp; Account Hub</h2>
+            <p style="color: #94a3b8; font-size: 0.85rem;">Real-time identity, neighborhood alerts, security controls, and civic impact analytics</p>
+          </div>
+          <span id="profileSyncPill" style="font-size: 0.78rem; font-weight: 700; color: #34d399; background: rgba(16, 185, 129, 0.14); padding: 6px 12px; border-radius: 20px; border: 1px solid rgba(16, 185, 129, 0.35);">
+            🟢 Live Account Synced
+          </span>
+        </div>
+
+        <div class="profile-shell">
+
+          <!-- SECTION 0: REAL-TIME PROFILE HERO BANNER -->
+          <div class="profile-hero-card">
+            <div class="profile-hero-top">
+              <div class="profile-hero-identity">
+                <div class="profile-avatar-wrap">
+                  <img id="profileAvatarImg" src="" alt="Avatar" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #38bdf8; background: var(--bg-surface); display: none;" />
+                  <div id="profileAvatarFallback" style="width: 80px; height: 80px; border-radius: 50%; background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; font-size: 34px; border: 2px solid rgba(56, 189, 248, 0.5);">
+                    👤
+                  </div>
+                  <span class="profile-online-dot" title="Active Citizen Session"></span>
+                </div>
+                <div>
+                  <div id="profileHeroName" style="font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; color: #f8fafc;">Citizen Reporter</div>
+                  <div id="profileUserEmail" style="font-size: 0.85rem; color: #94a3b8; margin-top: 2px;">citizen@civiclens.org</div>
+                  <div class="profile-badge-row">
+                    <span id="profileTierBadge" class="profile-tier-pill">🌱 Civic Starter</span>
+                    <span id="profileRankPlaceBadge" class="profile-meta-pill" style="cursor: pointer; border-color: rgba(251, 191, 36, 0.45); color: #fde68a;" onclick="switchTab('tab-ranking')" title="View Community Ranking Leaderboard">🏆 Rank #1</span>
+                    <span id="profileProvidersBadge" class="profile-meta-pill">🔐 Password Account</span>
+                    <span id="profileMemberSinceBadge" class="profile-meta-pill">📅 Member 2026</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                <input type="file" id="profileAvatarInput" accept="image/*" style="display: none;" onchange="handleAvatarFileSelect(event)">
+                <button type="button" class="btn-primary" onclick="document.getElementById('profileAvatarInput').click()" style="padding: 8px 14px; font-size: 0.82rem; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8;">
+                  📷 Change Photo
+                </button>
+                <button type="button" id="btnRemoveAvatar" onclick="removeCitizenAvatar()" style="display: none; padding: 8px 12px; font-size: 0.82rem; border-radius: 10px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.35); color: #fca5a5; cursor: pointer; font-weight: 600;">
+                  🗑️ Remove
+                </button>
+              </div>
+            </div>
+
+            <div class="profile-progress-wrap">
+              <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem;">
+                <span style="color: #cbd5e1; font-weight: 600;">Civic Reputation Progress</span>
+                <span id="profilePointsText" style="color: #38bdf8; font-weight: 700;">0 / 40 pts to next tier</span>
+              </div>
+              <div class="profile-progress-track">
+                <div id="profilePointsBar" class="profile-progress-fill" style="width: 8%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 1: REAL-TIME CIVIC IMPACT DASHBOARD -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">📊 Real-Time Civic Impact</h3>
+                <p style="font-size: 0.78rem; color: #94a3b8; margin: 2px 0 0;">Updates automatically as issues are filed, fixed, and cleared</p>
+              </div>
+              <button type="button" onclick="initProfileSettings()" style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3); color: #38bdf8; padding: 5px 11px; border-radius: 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+                🔄 Sync
+              </button>
+            </div>
+
+            <div class="profile-stats-grid">
+              <div style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: var(--radius-md); padding: 1.1rem 0.65rem;">
+                <div style="font-size: 1.65rem; font-weight: 800; font-family: var(--font-display); color: #38bdf8;" id="statReportsFiled">0</div>
+                <div style="font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 4px;">Reports Filed</div>
+              </div>
+              <div style="background: rgba(52, 211, 153, 0.08); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: var(--radius-md); padding: 1.1rem 0.65rem;">
+                <div style="font-size: 1.65rem; font-weight: 800; font-family: var(--font-display); color: #34d399;" id="statReportsResolved">0</div>
+                <div style="font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 4px;">Cleared &amp; Archived</div>
+              </div>
+              <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-md); padding: 1.1rem 0.65rem;">
+                <div style="font-size: 1.65rem; font-weight: 800; font-family: var(--font-display); color: #fbbf24;" id="statReportsPending">0</div>
+                <div style="font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 4px;">Active / Open</div>
+              </div>
+              <div style="background: rgba(167, 139, 250, 0.08); border: 1px solid rgba(167, 139, 250, 0.28); border-radius: var(--radius-md); padding: 1.1rem 0.65rem;">
+                <div style="font-size: 1.65rem; font-weight: 800; font-family: var(--font-display); color: #c4b5fd;" id="statCommunityAcks">0</div>
+                <div style="font-size: 0.74rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-top: 4px;">Acks &amp; Upvotes</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 2: PERSONAL & NEIGHBORHOOD DETAILS -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+              <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">👤 Personal &amp; Neighborhood Details</h3>
+              <p style="font-size: 0.78rem; color: #94a3b8; margin: 2px 0 0;">Saved to your Citizen account database for faster ticket filing &amp; alerts</p>
+            </div>
+
+            <div class="profile-grid-2" style="margin-bottom: 1rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Citizen Display Name</label>
+                <input type="text" id="profileDisplayName" class="form-control" placeholder="e.g. Waseem Shaik" oninput="saveDisplayName(this.value)">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Registered Email (Read-only)</label>
+                <input type="text" id="profileEmailInput" class="form-control" readonly style="opacity: 0.75; cursor: not-allowed; background: rgba(15, 23, 42, 0.5);" value="citizen@civiclens.org">
+              </div>
+            </div>
+
+            <div class="profile-grid-2" style="margin-bottom: 1rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Mobile / SMS Alert Number</label>
+                <input type="tel" id="profilePhone" class="form-control" placeholder="+91 98765 43210">
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Home Ward / Neighborhood Zone</label>
+                <div style="display: flex; gap: 8px;">
+                  <input type="text" id="profileWardZone" class="form-control" placeholder="e.g. Poonamallee / T. Nagar, Chennai" style="flex: 1;">
+                  <button type="button" onclick="autoDetectCitizenWard()" title="Detect Ward from GPS" style="padding: 0 12px; border-radius: 10px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; cursor: pointer; font-weight: 700; font-size: 0.8rem;">
+                    📍 GPS
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 1.15rem;">
+              <label>Civic Bio / Community Role</label>
+              <input type="text" id="profileBio" class="form-control" maxlength="240" placeholder="e.g. Daily commuter &amp; neighborhood road safety volunteer">
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+              <button type="button" class="btn-primary" onclick="saveCitizenProfileToServer()" style="padding: 10px 20px; font-size: 0.88rem; font-weight: 700;">
+                💾 Save Profile Changes
+              </button>
+            </div>
+          </div>
+
+          <!-- SECTION 3: REAL-TIME ALERTS & NOTIFICATIONS -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">🔔 Real-Time Notifications &amp; Privacy</h3>
+                <p style="font-size: 0.78rem; color: #94a3b8; margin: 2px 0 0;">Live SSE &amp; browser notifications when your tickets move stages</p>
+              </div>
+              <button type="button" onclick="sendTestCitizenNotification()" style="padding: 6px 12px; border-radius: 10px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); color: #34d399; font-size: 0.78rem; font-weight: 700; cursor: pointer;">
+                🔔 Test Live Alert
+              </button>
+            </div>
+
+            <div class="profile-toggle-list">
+              <div class="profile-toggle-row">
+                <div>
+                  <div style="font-weight: 700; color: #f8fafc; font-size: 0.9rem;">Browser Push Notifications</div>
+                  <div style="font-size: 0.78rem; color: #94a3b8;">Desktop/mobile popup alerts when a Government Fixer updates or resolves an issue</div>
+                </div>
+                <label class="profile-switch">
+                  <input type="checkbox" id="prefPushNotifications" onchange="toggleProfilePushNotifications(this.checked)">
+                  <span class="profile-slider"></span>
+                </label>
+              </div>
+
+              <div class="profile-toggle-row">
+                <div>
+                  <div style="font-weight: 700; color: #f8fafc; font-size: 0.9rem;">Ticket Lifecycle Status Alerts</div>
+                  <div style="font-size: 0.78rem; color: #94a3b8;">Instant in-app notifications on Active, Action Seen, and Resolved transitions</div>
+                </div>
+                <label class="profile-switch">
+                  <input type="checkbox" id="prefLifecycleAlerts" checked onchange="saveCitizenProfileToServer(true)">
+                  <span class="profile-slider"></span>
+                </label>
+              </div>
+
+              <div class="profile-toggle-row">
+                <div>
+                  <div style="font-weight: 700; color: #f8fafc; font-size: 0.9rem;">Nearby Civic Hazard Watch Radius</div>
+                  <div style="font-size: 0.78rem; color: #94a3b8;">Notify when new critical hazards are reported near your area</div>
+                </div>
+                <select id="prefAlertRadius" class="form-control" style="width: auto; min-width: 120px; padding: 6px 10px;" onchange="saveCitizenProfileToServer(true)">
+                  <option value="1">1 km radius</option>
+                  <option value="3" selected>3 km radius</option>
+                  <option value="5">5 km radius</option>
+                  <option value="10">10 km radius</option>
+                </select>
+              </div>
+
+              <div class="profile-toggle-row">
+                <div>
+                  <div style="font-weight: 700; color: #f8fafc; font-size: 0.9rem;">Default Anonymous Identity on Public Feed</div>
+                  <div style="font-size: 0.78rem; color: #94a3b8;">Hide display name on public feed cards while keeping audit logs verified</div>
+                </div>
+                <label class="profile-switch">
+                  <input type="checkbox" id="prefAnonReporting" onchange="saveCitizenProfileToServer(true)">
+                  <span class="profile-slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 4: MY RECENT SUBMISSIONS & CLEARANCES -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">📋 My Recent Activity</h3>
+                <p style="font-size: 0.78rem; color: #94a3b8; margin: 2px 0 0;">Click any item to open it in Docket or Ticket History</p>
+              </div>
+            </div>
+            <div id="profileMyRecentActivity" style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="color: #94a3b8; font-size: 0.85rem;">Loading recent activity...</div>
+            </div>
+          </div>
+
+          <!-- SECTION 5: SECURITY & PASSWORD -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+              <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">🔐 Security &amp; Password</h3>
+              <p style="font-size: 0.78rem; color: #94a3b8; margin: 2px 0 0;">Update your Citizen account sign-in password</p>
+            </div>
+
+            <form autocomplete="off" onsubmit="event.preventDefault(); updateCitizenPassword();">
+              <div class="profile-grid-2" style="margin-bottom: 1rem;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label>Current Password</label>
+                  <div class="secret-input-wrap">
+                    <input type="password" id="secCurrentPass" name="sec_cur_pwd" class="form-control" placeholder="Current password (blank if Google-only)" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');">
+                    <button type="button" class="btn-toggle-secret" onclick="toggleProfileSecretVisibility('secCurrentPass', this)">👁️</button>
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label>New Password (min 6 chars)</label>
+                  <div class="secret-input-wrap">
+                    <input type="password" id="secNewPass" name="sec_new_pwd" class="form-control" placeholder="Enter new password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');">
+                    <button type="button" class="btn-toggle-secret" onclick="toggleProfileSecretVisibility('secNewPass', this)">👁️</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="profile-grid-2" style="align-items: end;">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label>Confirm New Password</label>
+                  <div class="secret-input-wrap">
+                    <input type="password" id="secConfirmPass" name="sec_confirm_pwd" class="form-control" placeholder="Re-enter new password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" onmousedown="this.removeAttribute('readonly');">
+                    <button type="button" class="btn-toggle-secret" onclick="toggleProfileSecretVisibility('secConfirmPass', this)">👁️</button>
+                  </div>
+                </div>
+                <div>
+                  <button type="submit" class="btn-primary" style="width: 100%; padding: 10px 16px; font-size: 0.86rem; font-weight: 700;">
+                    🔑 Update Password
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- SECTION 6: APP PREFERENCES -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+              <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">⚙️ App Preferences</h3>
+            </div>
+
+            <div class="profile-grid-2">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Theme Mode</label>
+                <select id="prefThemeSelect" class="form-control" onchange="toggleAppTheme(this.value)">
+                  <option value="dark">🌙 Dark Theme (Default)</option>
+                  <option value="light">☀️ Light Theme</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Default Map Layer</label>
+                <select id="prefMapSelect" class="form-control" onchange="changeDefaultMapPreference(this.value)">
+                  <option value="streets">🗺️ Street Map (OpenStreetMap)</option>
+                  <option value="satellite">🛰️ Satellite View (High-Res)</option>
+                  <option value="dark">🌃 Dark Canvas Map</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 7: AI ENGINE -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+              <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">🧠 Local AI Vision Engine</h3>
+            </div>
+
+            <div class="form-group">
+              <label>Ollama Vision Model Designation</label>
+              <input type="text" id="inputApiKey" class="form-control" placeholder="gemma3:4b" value="gemma3:4b">
+              <small style="color: #94a3b8; font-size: 0.78rem; display: block; margin-top: 4px;">Host: http://localhost:11434 (Local Multimodal Vision LLM)</small>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 12px; margin-top: 14px;">
+              <button type="button" class="btn-primary" onclick="testOllamaConnection()" style="padding: 9px 18px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 8px;">
+                ⚡ Test AI Connection
+              </button>
+              <span id="ollamaStatusBadge" style="display: none; font-size: 0.82rem; font-weight: 700; padding: 6px 14px; border-radius: 12px; border: 1px solid transparent;"></span>
+            </div>
+          </div>
+
+          <!-- SECTION 8: PRIVACY & DATA -->
+          <div class="profile-card">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 0.75rem;">
+              <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #f8fafc; margin: 0;">🔒 Privacy &amp; Data Management</h3>
+            </div>
+
+            <p style="font-size: 0.86rem; color: #cbd5e1; margin-bottom: 1rem; line-height: 1.5;">
+              You own your civic complaint records. Export a complete JSON snapshot of all reports, geotags, and municipal audit metadata filed from this account.
+            </p>
+
+            <button type="button" class="btn-primary" onclick="downloadUserReportsJson()" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; padding: 10px 18px; font-size: 0.86rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
+              📥 Download My Reports (JSON)
+            </button>
+          </div>
+
+          <!-- SECTION 9: DANGER ZONE -->
+          <div style="background: rgba(239, 68, 68, 0.04); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: var(--radius-lg); padding: 1.6rem;">
+            <div style="margin-bottom: 1.15rem; border-bottom: 1px solid rgba(239, 68, 68, 0.15); padding-bottom: 0.75rem;">
+              <h3 style="font-family: var(--font-display); font-size: 1.12rem; color: #fca5a5; margin: 0;">⚠️ Danger Zone</h3>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(239, 68, 68, 0.1);">
+              <div>
+                <div style="font-weight: 700; color: #f8fafc; font-size: 0.95rem;">Sign Out of Account</div>
+                <div style="font-size: 0.8rem; color: #94a3b8;">End your active citizen reporting session on this browser</div>
+              </div>
+              <button type="button" class="btn-auth" style="background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; cursor: pointer; padding: 9px 18px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;" onclick="handleUserLogout()">
+                🚪 Sign Out
+              </button>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <div style="font-weight: 700; color: #ef4444; font-size: 0.95rem;">Delete Citizen Account</div>
+                <div style="font-size: 0.8rem; color: #94a3b8;">Permanently delete your Citizen account credentials from CivicLens</div>
+              </div>
+              <button type="button" style="background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(220,38,38,0.35)); border: 1px solid rgba(239, 68, 68, 0.6); color: #fca5a5; cursor: pointer; padding: 9px 18px; border-radius: 12px; font-weight: 700; font-size: 0.85rem;" onclick="confirmDeleteAccount()">
+                🗑️ Delete Account
+              </button>
+            </div>
+          </div>
+
+          <!-- ABOUT FOOTER -->
+          <footer style="text-align: center; margin-top: 0.5rem; padding: 1.25rem 0 2rem; color: #64748b; font-size: 0.85rem; border-top: 1px solid var(--border-color);">
+            <div style="font-weight: 700; color: #94a3b8; margin-bottom: 4px;">
+              CivicLens <span style="background: rgba(56, 189, 248, 0.12); color: #38bdf8; padding: 2px 8px; border-radius: 6px; font-size: 0.75rem; border: 1px solid rgba(56, 189, 248, 0.25);">v1.0.0</span>
+            </div>
+            <div>
+              AI-Powered Municipal Infrastructure Auditor &bull;
+              <a href="https://github.com/WaseemShaik24/CivicLensApp" target="_blank" rel="noopener noreferrer" style="color: #38bdf8; text-decoration: underline; font-weight: 600;">
+                GitHub Repository
+              </a>
+            </div>
+          </footer>
+
+        </div>
+      </section>
+
+      <!-- TAB 6: AI ANALYTICS, ROOT-CAUSE CLUSTERS & TRANSPARENCY SCORING -->
+      <section id="tab-analytics" class="tab-pane">
+        <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <h2>City Intelligence, Root-Cause Clusters &amp; Transparency</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Predictive risk clustering, Trust &amp; Transparency scoring, and AI Department Performance Coaching.</p>
+          </div>
+          <button class="btn-primary" onclick="loadAnalyticsDashboard()" style="background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8;">
+            🔄 Refresh Intelligence
+          </button>
+        </div>
+
+        <!-- Trust & Transparency Scoreboard -->
+        <div id="analyticsScoreboard" class="analytics-kpi-grid"></div>
+
+        <!-- Root Cause Clustering Engine -->
+        <div class="analytics-panel">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+            <h3 style="font-family: var(--font-display); margin: 0;">🧩 Root-Cause Clustering &amp; Risk Zone Forecast</h3>
+            <span style="font-size: 0.78rem; color: #94a3b8;">Groups spatially proximate complaints (≤ 1.8 km) to expose systemic infrastructure failures</span>
+          </div>
+          <div id="analyticsClustersGrid" class="analytics-cards-grid"></div>
+        </div>
+
+        <!-- Department Performance & Coaching Reports -->
+        <div class="analytics-panel" style="margin-top: 1.5rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;">
+            <h3 style="font-family: var(--font-display); margin: 0;">🏛️ Department Performance &amp; Coaching Reports</h3>
+            <span style="font-size: 0.78rem; color: #94a3b8;">SLA grades, community-verified clearance rate &amp; fixer allowance disbursements</span>
+          </div>
+          <div id="analyticsDepartmentsGrid" class="analytics-cards-grid"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Community Clearance Acknowledgement Modal -->
+  <div id="clearanceAckModal" class="cl-modal-backdrop" style="display: none;">
+    <div class="cl-modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 style="font-family: var(--font-display); margin: 0; color: #f8fafc;">✅ Community Clearance Acknowledgement</h3>
+        <button type="button" onclick="closeClearanceAckModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 22px; cursor: pointer;">&times;</button>
+      </div>
+      <p id="ackModalTicketInfo" style="font-size: 0.85rem; color: #38bdf8; margin-bottom: 1rem;"></p>
+      <input type="hidden" id="ackModalReportId">
+      <div class="form-group">
+        <label>Community Verification Verdict</label>
+        <select id="ackVerdictSelect" class="form-control">
+          <option value="cleared">✅ Confirmed Cleared — Issue has been resolved on-site (Approves Fixer Allowance)</option>
+          <option value="still_present">❌ Still Unresolved — Defect remains; reopen &amp; hold Fixer Allowance</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Verification Note from Citizen / Community</label>
+        <textarea id="ackCommentInput" class="form-control" rows="2" placeholder="e.g. Road patched cleanly and barricades cleared as of this morning."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Attach After-Clearance Proof Photo (Optional)</label>
+        <input type="file" id="ackProofFileInput" accept="image/*" class="form-control">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 1rem;">
+        <button type="button" onclick="closeClearanceAckModal()" class="btn-auth">Cancel</button>
+        <button type="button" onclick="submitClearanceAcknowledgement()" class="btn-primary" style="background: linear-gradient(135deg, #059669, #10b981);">
+          🛡️ Submit Community Acknowledgement
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Maps JavaScript API SDK -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCavGL77cnSpPlJqBtZXyASxuiPjfMnatk&libraries=places" async defer></script>
+  <!-- Firebase Web SDK CDN -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+  <script>
+    function updateAuthStateUI() {
+      const user = localStorage.getItem('civiclens_user');
+      const badge = document.getElementById('userEmailBadge');
+      const navText = document.getElementById('navEmailText');
+      const btnAuth = document.getElementById('btnAuthToggle');
+      const btnLogout = document.getElementById('btnLogout');
+      const profileEmail = document.getElementById('profileUserEmail');
+
+      if (user) {
+        document.documentElement.style.display = '';
+        if (navText) navText.innerText = user;
+        if (badge) badge.style.display = 'inline-flex';
+        if (btnAuth) btnAuth.style.display = 'none';
+        if (btnLogout) btnLogout.style.display = 'inline-block';
+        if (profileEmail) profileEmail.innerText = user;
+      } else {
+        if (navText) navText.innerText = 'Guest User';
+        if (badge) badge.style.display = 'none';
+        if (btnAuth) {
+          btnAuth.style.display = 'inline-block';
+          btnAuth.innerText = 'Sign In / Register';
+        }
+        if (btnLogout) btnLogout.style.display = 'none';
+        if (profileEmail) profileEmail.innerText = 'Guest User';
+        document.documentElement.style.display = 'none';
+        window.location.replace('login.html');
+        return;
+      }
+
+      if (typeof initProfileSettings === 'function') {
+        initProfileSettings();
+      }
+    }
+
+    function handleUserLogout() {
+      if (typeof showLogoutConfirmFlashCard === 'function') {
+        showLogoutConfirmFlashCard();
+      } else {
+        confirmExecuteLogout();
+      }
+    }
+
+    window.addEventListener('pageshow', () => {
+      if (!localStorage.getItem('civiclens_user')) {
+        document.documentElement.style.display = 'none';
+        window.location.replace('login.html');
+        return;
+      }
+      updateAuthStateUI();
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key === 'civiclens_user' && !event.newValue) {
+        document.documentElement.style.display = 'none';
+        window.location.replace('login.html');
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateAuthStateUI();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>

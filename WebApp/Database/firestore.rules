@@ -1,0 +1,22 @@
+// Firebase Firestore Security Rules for CivicLens
+// Authoritative data access is enforced exclusively by the Node.js backend
+// (WebApp/Backend/server.js + firebaseStore.js) using a privileged service account.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny all direct client read/write access to user credentials, tokens, and PII
+    match /users/{userId} {
+      allow read, write: if false;
+    }
+
+    // Deny all direct client read/write access to civic reports and escrow/allowance records
+    match /reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    // Default deny for all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

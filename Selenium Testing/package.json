@@ -1,0 +1,15 @@
+{
+  "name": "civiclens-selenium-e2e",
+  "version": "1.0.0",
+  "description": "Phase 2 Selenium WebDriver E2E & Security Regression Framework for CivicLens WebApp",
+  "private": true,
+  "scripts": {
+    "test": "node run-all.js",
+    "smoke": "mocha tests/01-launch-navigation.spec.js --timeout 60000"
+  },
+  "dependencies": {
+    "selenium-webdriver": "^4.27.0",
+    "mocha": "^10.8.2",
+    "exceljs": "^4.4.0"
+  }
+}

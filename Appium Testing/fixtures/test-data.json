@@ -1,0 +1,24 @@
+{
+  "categories": [
+    "Road Damage",
+    "Water Clogging on Roads",
+    "Waste Dumps",
+    "Broken Street Lights",
+    "Other Civic Issues"
+  ],
+  "severities": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+  "lifecycleStages": ["FILED", "VERIFICATION_NEEDED", "ACTIVE", "ACTION_SEEN", "RESOLVED"],
+  "civicRankTiers": [
+    { "name": "Civic Starter", "min": 0, "max": 49 },
+    { "name": "Neighborhood Guardian", "min": 50, "max": 149 },
+    { "name": "Civic Scout", "min": 150, "max": 299 },
+    { "name": "City Auditor", "min": 300, "max": 549 },
+    { "name": "Metro Sentinel", "min": 550, "max": 999 },
+    { "name": "Civic Champion", "min": 1000, "max": 999999 }
+  ],
+  "sampleLocation": {
+    "address": "Anna Salai, Chennai, Tamil Nadu, India",
+    "latitude": 13.0604,
+    "longitude": 80.2496
+  }
+}

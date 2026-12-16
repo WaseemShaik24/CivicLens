@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CivicLens</string>
+    <string name="app_tagline">AI Infrastructure Auditor &amp; Complaint System</string>
+
+    <!-- Auth (Matched to WebApp login.html & register.html) -->
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Sign in to report and track civic issues in your area</string>
+    <string name="email_hint">Email Address</string>
+    <string name="password_hint">Password</string>
+    <string name="btn_login">Sign In to CivicLens</string>
+    <string name="btn_register">Create Account</string>
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Join your community in fixing civic infrastructure</string>
+    <string name="name_hint">Full Name</string>
+    <string name="confirm_password_hint">Confirm Password</string>
+    <string name="fixer_portal_link">Municipal Officer? Sign in at Government Fixer Portal</string>
+
+    <!-- Navigation (Matched to WebApp dashboard.html) -->
+    <string name="nav_feed">Community Feed</string>
+    <string name="nav_map">Issue Map</string>
+    <string name="nav_history">Ticket History</string>
+    <string name="nav_ranking">Community Ranking</string>
+    <string name="nav_profile">Profile &amp; Settings</string>
+
+    <!-- Feed & Map -->
+    <string name="feed_title">Community Infrastructure Feed</string>
+    <string name="feed_search_hint">Search issues by title, street, ticket ID, or department...</string>
+    <string name="feed_empty_title">No Active Complaints</string>
+    <string name="feed_empty_subtitle">No active issues match your filters. Cleared tickets move automatically to Ticket History.</string>
+    <string name="map_title">Geotagged Civic Issue Map</string>
+
+    <!-- New Report -->
+    <string name="title_new_report">Report New Issue</string>
+    <string name="btn_take_photo">Take Photo</string>
+    <string name="btn_pick_gallery">Pick from Gallery</string>
+    <string name="btn_analyze_gemini">Analyze with Local AI (Gemma 3)</string>
+    <string name="badge_analyzed_local_ai">Analyzed by Local AI (Gemma 3)</string>
+    <string name="lbl_issue_category">Issue Category</string>
+    <string name="lbl_severity">Severity Level</string>
+    <string name="lbl_description">Description / AI Summary</string>
+    <string name="lbl_department">Target Municipal Department</string>
+    <string name="lbl_location">Location &amp; Geotag</string>
+    <string name="btn_change_location">Change Location on Map</string>
+    <string name="btn_submit_report">Submit Official Complaint</string>
+    <string name="hint_gemini_api_key">Local AI Vision Model: gemma3:4b</string>
+    <string name="gemini_key_dialog_title">Local AI Vision Engine</string>
+    <string name="gemini_key_dialog_msg">CivicLens uses Local AI (Gemma 3) and on-device classification for issue detection.</string>
+
+    <!-- Complaint Detail / Docket -->
+    <string name="title_complaint_report">Complaint Docket Ticket</string>
+    <string name="lbl_ticket_number">Reference Ticket #</string>
+    <string name="lbl_status">Complaint Status</string>
+    <string name="lbl_date">Date &amp; Time</string>
+    <string name="btn_share_report">Share Complaint</string>
+    <string name="btn_export_pdf">Print / Export PDF</string>
+
+    <!-- Maps -->
+    <string name="title_select_location">Select Issue Location</string>
+    <string name="btn_confirm_location">Confirm Location</string>
+</resources>

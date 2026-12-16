@@ -1,0 +1,239 @@
+name: CivicLens 4-Suite CI & Excel Reports
+run-name: "CivicLens: AI-Powered Municipal Infrastructure Auditor (WebApp, MobileApp & Shared Backend)"
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  test-1-backend-api:
+    name: "Test 1: WebApp Backend API & Auth"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+
+      - name: Install Backend dependencies
+        working-directory: WebApp/Backend
+        run: npm ci || npm install
+
+      - name: Run Test 1 & Generate Excel Report
+        run: node scripts/run-test-report.js --suite=1
+
+      - name: Upload Test 1 Excel Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-1-backend-api-excel-report
+          path: test-reports/test-1-backend-api-report.xlsx
+          if-no-files-found: warn
+
+  test-2-frontend-ai:
+    name: "Test 2: WebApp Frontend & AI Engine"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+
+      - name: Install Backend dependencies
+        working-directory: WebApp/Backend
+        run: npm ci || npm install
+
+      - name: Run Test 2 & Generate Excel Report
+        run: node scripts/run-test-report.js --suite=2
+
+      - name: Upload Test 2 Excel Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-2-frontend-ai-excel-report
+          path: test-reports/test-2-frontend-ai-report.xlsx
+          if-no-files-found: warn
+
+  test-3-android-mobile:
+    name: "Test 3: Native Android MobileApp"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Prepare CI Android placeholders if absent
+        run: |
+          if [ ! -f MobileApp/app/google-services.json ]; then
+            cat << 'EOF' > MobileApp/app/google-services.json
+          {
+            "project_info": { "project_number": "1082190081834", "project_id": "civiclens-92e4c" },
+            "client": [{
+              "client_info": { "mobilesdk_app_id": "1:1082190081834:android:0000000000000000", "android_client_info": { "package_name": "com.waseem.civiclens" } },
+              "api_key": [{ "current_key": "AIzaSyCIPlaceholderKeyForGitHubActionsOnly" }]
+            }],
+            "configuration_version": "1"
+          }
+          EOF
+          fi
+          if [ ! -f MobileApp/app/src/main/res/values/google_maps_api.xml ]; then
+            cat << 'EOF' > MobileApp/app/src/main/res/values/google_maps_api.xml
+          <resources>
+              <string name="google_maps_key" templateMergeStrategy="preserve" translatable="false">CI_PLACEHOLDER_KEY</string>
+          </resources>
+          EOF
+          fi
+          chmod +x MobileApp/gradlew
+
+      - name: Run Test 3 & Generate Excel Report
+        run: node scripts/run-test-report.js --suite=3
+
+      - name: Upload Test 3 Excel Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-3-android-mobile-excel-report
+          path: test-reports/test-3-android-mobile-report.xlsx
+          if-no-files-found: warn
+
+  test-4-expo-mobile:
+    name: "Test 4: MobileApp Expo React Native & Bundle"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+
+      - name: Install MobileApp Expo dependencies
+        working-directory: MobileApp
+        run: npm ci || npm install
+
+      - name: Run Test 4 & Generate Excel Report
+        run: node scripts/run-test-report.js --suite=4
+
+      - name: Upload Test 4 Excel Report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-4-expo-mobile-excel-report
+          path: test-reports/test-4-expo-mobile-report.xlsx
+          if-no-files-found: warn
+
+  bundle-all-excel-reports:
+    name: "Bundle All 4 Excel Test Reports"
+    needs: [test-1-backend-api, test-2-frontend-ai, test-3-android-mobile, test-4-expo-mobile]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all 4 individual Excel reports
+        uses: actions/download-artifact@v8
+        with:
+          path: all-excel-reports
+          merge-multiple: true
+
+      - name: Upload Combined All-4-Tests Excel Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: all-4-test-excel-reports
+          path: all-excel-reports/*.xlsx
+          if-no-files-found: warn
+
+  security-review:
+    name: "Security Review: SAST, Dependency & Live API Audit"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Backend Dependencies (Node.js)
+        if: hashFiles('WebApp/Backend/package.json') != ''
+        working-directory: WebApp/Backend
+        run: npm ci || npm install
+
+      - name: Run Semgrep SAST Scan
+        uses: semgrep/semgrep-action@v1
+        continue-on-error: true
+        with:
+          config: p/security-audit p/nodejs p/owasp-top-ten
+
+      - name: Run Gitleaks Secret Scan
+        uses: gitleaks/gitleaks-action@v2
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run Trivy Filesystem Vulnerability Scan
+        uses: aquasecurity/trivy-action@0.35.0
+        continue-on-error: true
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          severity: CRITICAL,HIGH,MEDIUM
+
+      - name: Start Backend & Run Universal Security Audit
+        id: audit
+        continue-on-error: true
+        run: |
+          if [ -f "WebApp/Backend/server.js" ]; then
+            node WebApp/Backend/server.js &
+            SERVER_PID=$!
+            for i in $(seq 1 20); do
+              if curl -sf http://127.0.0.1:3000/api/rates > /dev/null; then
+                break
+              fi
+              sleep 1
+            done
+          fi
+          node scripts/security-audit.js --fail-on-critical
+          AUDIT_EXIT=$?
+          if [ -n "${SERVER_PID:-}" ]; then
+            kill $SERVER_PID || true
+          fi
+          echo "exit_code=$AUDIT_EXIT" >> $GITHUB_OUTPUT
+          exit $AUDIT_EXIT
+
+      - name: Upload Security Review & Excel Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: civiclens-security-review-reports
+          path: Vulnerability Test Results/
+          if-no-files-found: warn
