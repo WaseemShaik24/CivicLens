@@ -177,11 +177,12 @@ jobs:
           set -o pipefail
           node "Selenium Testing/run-all.js" | tee "Selenium Testing/logs/selenium-ci.log"
 
-      - name: Standardize Selenium Report Filenames
+      - name: Standardize Selenium Report Filenames & Stamp Provenance
         if: always()
         run: |
           [ -f "Selenium Testing/reports/selenium-web-e2e-report.xlsx" ] && cp -f "Selenium Testing/reports/selenium-web-e2e-report.xlsx" "Selenium Testing/reports/Selenium_Test_Report.xlsx"
           [ -f "Selenium Testing/reports/selenium-report.html" ] && cp -f "Selenium Testing/reports/selenium-report.html" "Selenium Testing/reports/Selenium_Test_Report.html"
+          node scripts/ci-report-helper.js --stamp-provenance selenium
 
       - name: Upload Selenium Reports & Evidence
         if: always()
@@ -192,6 +193,7 @@ jobs:
             Selenium Testing/reports/Selenium_Test_Report.xlsx
             Selenium Testing/reports/Selenium_Test_Report.html
             Selenium Testing/reports/selenium-results.json
+            Selenium Testing/reports/selenium-provenance.json
             Selenium Testing/logs/
             Selenium Testing/screenshots/
           if-no-files-found: warn
@@ -278,6 +280,10 @@ jobs:
           disable-animations: true
           script: bash scripts/run-appium-ci.sh
 
+      - name: Stamp Appium Provenance
+        if: always()
+        run: node scripts/ci-report-helper.js --stamp-provenance appium
+
       - name: Upload Appium Reports & Evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -287,6 +293,7 @@ jobs:
             Appium Testing/reports/Appium_Test_Report.xlsx
             Appium Testing/reports/Appium_Test_Report.html
             Appium Testing/reports/appium-results.json
+            Appium Testing/reports/appium-provenance.json
             Appium Testing/logs/
             Appium Testing/screenshots/
           if-no-files-found: warn
@@ -340,6 +347,10 @@ jobs:
           node "Load Testing/run-load-test.js" | tee "Load Testing/logs/load-ci.log"
           node scripts/ci-report-helper.js --check-k6
 
+      - name: Stamp k6 Provenance
+        if: always()
+        run: node scripts/ci-report-helper.js --stamp-provenance k6
+
       - name: Upload Load Test Reports & Evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -349,6 +360,7 @@ jobs:
             Load Testing/reports/Load_Test_Report.xlsx
             Load Testing/reports/Load_Test_Report.html
             Load Testing/reports/load-test-results.json
+            Load Testing/reports/k6-provenance.json
             Load Testing/reports/k6-summary.json
             Load Testing/reports/LOAD_TEST_FINAL_REPORT.md
             Load Testing/logs/k6-console.log
@@ -398,9 +410,11 @@ jobs:
           set -o pipefail
           node scripts/security-audit.js --latest --evidence --fail-on-critical | tee "Vulnerability Testing/security-audit-ci.log"
 
-      - name: Generate Standardized Security Reports & Enforce Gates
+      - name: Generate Standardized Security Reports, Stamp Provenance & Enforce Gates
         if: always()
-        run: node scripts/ci-report-helper.js --security-html
+        run: |
+          node scripts/ci-report-helper.js --security-html
+          node scripts/ci-report-helper.js --stamp-provenance security
 
       - name: Upload Security Reports & Evidence
         if: always()
@@ -411,6 +425,7 @@ jobs:
             Vulnerability Testing/Vulnerability_Test_Report.xlsx
             Vulnerability Testing/Vulnerability_Test_Report.html
             Vulnerability Testing/security-ci-summary.json
+            Vulnerability Testing/security-provenance.json
             Vulnerability Testing/security-audit-ci.log
             Vulnerability Test Results/dast-evidence-latest.jsonl
           if-no-files-found: warn
@@ -436,20 +451,12 @@ jobs:
         with:
           path: ci-downloaded-artifacts
 
-      - name: Map downloaded reports & assemble FINAL REPORTS
+      - name: Verify Provenance, Assemble FINAL REPORTS & Package ZIP
         run: |
-          mkdir -p "Selenium Testing/reports" "Appium Testing/reports" "Load Testing/reports" "Vulnerability Testing"
-          cp -f ci-downloaded-artifacts/selenium-reports-${{ github.run_id }}-${{ github.sha }}/Selenium_Test_Report.* "Selenium Testing/reports/" || true
-          cp -f ci-downloaded-artifacts/selenium-reports-${{ github.run_id }}-${{ github.sha }}/selenium-results.json "Selenium Testing/reports/" || true
-          cp -f ci-downloaded-artifacts/appium-reports-${{ github.run_id }}-${{ github.sha }}/Appium_Test_Report.* "Appium Testing/reports/" || true
-          cp -f ci-downloaded-artifacts/appium-reports-${{ github.run_id }}-${{ github.sha }}/appium-results.json "Appium Testing/reports/" || true
-          cp -f ci-downloaded-artifacts/load-reports-${{ github.run_id }}-${{ github.sha }}/Load_Test_Report.* "Load Testing/reports/" || true
-          cp -f ci-downloaded-artifacts/load-reports-${{ github.run_id }}-${{ github.sha }}/load-test-results.json "Load Testing/reports/" || true
-          cp -f ci-downloaded-artifacts/security-reports-${{ github.run_id }}-${{ github.sha }}/Vulnerability_Test_Report.* "Vulnerability Testing/" || true
-          cp -f ci-downloaded-artifacts/security-reports-${{ github.run_id }}-${{ github.sha }}/security-ci-summary.json "Vulnerability Testing/" || true
-          node scripts/ci-report-helper.js --bundle-final
+          rm -rf "FINAL REPORTS" FINAL_REPORTS.zip
+          node scripts/ci-report-helper.js --bundle-final --artifacts-dir ci-downloaded-artifacts
           zip -r FINAL_REPORTS.zip "FINAL REPORTS"
-          unzip -t FINAL_REPORTS.zip
+          node scripts/ci-report-helper.js --verify-zip FINAL_REPORTS.zip
           ls -lh "FINAL REPORTS" FINAL_REPORTS.zip
 
       - name: Upload FINAL_REPORTS Bundle
@@ -457,10 +464,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: FINAL_REPORTS-${{ github.run_id }}-${{ github.sha }}
-          path: |
-            FINAL REPORTS/
-            FINAL_REPORTS.zip
-          if-no-files-found: warn
+          path: FINAL_REPORTS.zip
+          if-no-files-found: error
           retention-days: 30
 
       - name: Fail pipeline if any required suite failed

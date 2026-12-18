@@ -1,5 +1,7 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
+const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -113,6 +115,7 @@ async function handleSecurityHtml() {
 
   fs.writeFileSync(path.join(outDir, 'Vulnerability_Test_Report.html'), html, 'utf8');
   const summary = {
+    timestamp: new Date().toISOString(),
     dastTotal, dastPass, dastFail, dastBlocked, dastSkipped,
     sastChecks: 10, openSast, evidenceCount,
     status: gate.status, reason: gate.reason
@@ -160,10 +163,98 @@ function handleCheckK6() {
   }
 }
 
+function sha256File(filePath) {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+}
+
+function findFileInDir(dir, targetName) {
+  if (!fs.existsSync(dir)) return null;
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isFile() && entry.name === targetName) return full;
+    if (entry.isDirectory()) {
+      const found = findFileInDir(full, targetName);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+const SUITE_SPECS = {
+  selenium: {
+    artifactPrefix: 'selenium-reports',
+    dir: path.join(ROOT, 'Selenium Testing', 'reports'),
+    xlsx: 'Selenium_Test_Report.xlsx',
+    html: 'Selenium_Test_Report.html',
+    json: 'selenium-results.json',
+    provenance: 'selenium-provenance.json',
+  },
+  appium: {
+    artifactPrefix: 'appium-reports',
+    dir: path.join(ROOT, 'Appium Testing', 'reports'),
+    xlsx: 'Appium_Test_Report.xlsx',
+    html: 'Appium_Test_Report.html',
+    json: 'appium-results.json',
+    provenance: 'appium-provenance.json',
+  },
+  k6: {
+    artifactPrefix: 'load-reports',
+    dir: path.join(ROOT, 'Load Testing', 'reports'),
+    xlsx: 'Load_Test_Report.xlsx',
+    html: 'Load_Test_Report.html',
+    json: 'load-test-results.json',
+    provenance: 'k6-provenance.json',
+  },
+  security: {
+    artifactPrefix: 'security-reports',
+    dir: path.join(ROOT, 'Vulnerability Testing'),
+    xlsx: 'Vulnerability_Test_Report.xlsx',
+    html: 'Vulnerability_Test_Report.html',
+    json: 'security-ci-summary.json',
+    provenance: 'security-provenance.json',
+  },
+};
+
+function handleStampProvenance(suiteKey) {
+  const spec = SUITE_SPECS[suiteKey];
+  if (!spec) {
+    console.error(`Unknown suite for provenance stamp: ${suiteKey}`);
+    process.exit(1);
+  }
+  const runId = process.env.GITHUB_RUN_ID || 'local';
+  const sha = process.env.GITHUB_SHA || 'local';
+  const filesToHash = [spec.xlsx, spec.html, spec.json];
+  const files = {};
+  for (const name of filesToHash) {
+    const fp = path.join(spec.dir, name);
+    if (!fs.existsSync(fp) || fs.statSync(fp).size === 0) {
+      console.error(`Cannot stamp provenance for ${suiteKey}: missing or empty ${fp}`);
+      process.exit(1);
+    }
+    files[name] = {
+      size: fs.statSync(fp).size,
+      sha256: sha256File(fp),
+    };
+  }
+  const prov = {
+    suite: suiteKey,
+    runId,
+    sha,
+    createdAt: new Date().toISOString(),
+    runnerOs: process.platform,
+    files,
+  };
+  const outPath = path.join(spec.dir, spec.provenance);
+  fs.writeFileSync(outPath, JSON.stringify(prov, null, 2), 'utf8');
+  console.log(`Stamped provenance for ${suiteKey}: ${outPath}`);
+}
+
 function summarizeSuites({ sel, app, load, sec }) {
   const selSum = sel?.summary || {};
   const appSum = app?.summary || {};
-  const loadFailed = load ? (load.thresholds || []).filter((t) => t.status !== 'PASS').length : 1;
+  const loadThresholds = Array.isArray(load?.thresholds) ? load.thresholds : [];
+  const loadFailed = load ? loadThresholds.filter((t) => t.status !== 'PASS').length : 1;
 
   const selDurationSec = selSum.startedAt && selSum.completedAt
     ? ((Date.parse(selSum.completedAt) - Date.parse(selSum.startedAt)) / 1000).toFixed(2)
@@ -189,14 +280,26 @@ function summarizeSuites({ sel, app, load, sec }) {
   const appBlocked = appSum.blocked ?? 0;
   const appSkipped = appSum.skipped ?? 0;
 
+  const loadSum = load?.summary || {};
+  const dastTotal = sec?.dastTotal ?? 0;
+  const dastPass = sec?.dastPass ?? 0;
+  const dastFail = sec?.dastFail ?? 0;
+  const dastBlocked = sec?.dastBlocked ?? 0;
+  const dastSkipped = sec?.dastSkipped ?? 0;
+  const sastChecks = sec?.sastChecks ?? 10;
+  const openSast = sec?.openSast ?? 0;
+
   return [
     {
       name: 'Selenium Web E2E',
       designed: selDesigned,
       discovered: selDiscovered,
+      executed: selExecuted,
       total: selExecuted,
       passed: selPassed,
       failed: selFailed,
+      blocked: selBlocked,
+      skipped: selSkipped,
       blockedSkipped: selBlocked + selSkipped,
       durationSec: selDurationSec,
       status: selExecuted > 0 && selExecuted >= selDesigned && selFailed === 0 && selBlocked === 0 && selSkipped === 0 ? 'PASS' : 'FAIL',
@@ -205,106 +308,312 @@ function summarizeSuites({ sel, app, load, sec }) {
       name: 'Appium Android E2E',
       designed: appDesigned,
       discovered: appDiscovered,
+      executed: appExecuted,
       total: appExecuted,
       passed: appPassed,
       failed: appFailed,
+      blocked: appBlocked,
+      skipped: appSkipped,
       blockedSkipped: appBlocked + appSkipped,
       durationSec: appDurationSec,
       status: appExecuted > 0 && appExecuted >= appDesigned && appFailed === 0 && appBlocked === 0 && appSkipped === 0 ? 'PASS' : 'FAIL',
     },
     {
       name: 'k6 Load & Performance (100 VUs / 60s)',
-      designed: load?.thresholds?.length ?? 6,
-      discovered: load?.thresholds?.length ?? 6,
-      total: load?.thresholds?.length ?? 0,
-      passed: (load?.thresholds?.length ?? 0) - loadFailed,
+      designed: loadThresholds.length || 6,
+      discovered: loadThresholds.length || 6,
+      executed: loadThresholds.length,
+      total: loadThresholds.length,
+      passed: loadThresholds.length - loadFailed,
       failed: loadFailed,
+      blocked: 0,
+      skipped: 0,
       blockedSkipped: 0,
-      durationSec: load?.summary?.totalDurationSec ?? 'N/A',
-      status: load && loadFailed === 0 ? 'PASS' : 'FAIL',
+      vus: loadSum.peakVUs ?? loadSum.vus ?? 100,
+      sustainedDurationSec: loadSum.sustainedDurationSec ?? 60,
+      totalDurationSec: loadSum.totalDurationSec ?? 'N/A',
+      durationSec: loadSum.totalDurationSec ?? 'N/A',
+      totalRequests: loadSum.totalRequests ?? 0,
+      rps: loadSum.rps ?? 0,
+      latency: {
+        p50Ms: loadSum.p50Ms ?? loadSum.p50 ?? null,
+        p90Ms: loadSum.p90Ms ?? loadSum.p90 ?? null,
+        p95Ms: loadSum.p95Ms ?? loadSum.p95 ?? null,
+        p99Ms: loadSum.p99Ms ?? loadSum.p99 ?? null,
+      },
+      non429FailureRatePct: loadSum.non429ErrorRatePct ?? loadSum.errorRatePct ?? null,
+      http429Count: loadSum.http429Count ?? 0,
+      timeouts: loadSum.timeouts ?? 0,
+      thresholds: loadThresholds.map((t) => ({ criterion: t.criterion, target: t.target, actual: t.actual, status: t.status })),
+      status: load && loadThresholds.length === 6 && loadFailed === 0 ? 'PASS' : 'FAIL',
     },
     {
       name: 'Security Audit (DAST + SAST)',
-      designed: sec?.dastTotal ?? 335,
-      discovered: sec?.dastTotal ?? 0,
-      total: sec?.dastTotal ?? 0,
-      passed: sec?.dastPass ?? 0,
-      failed: sec?.dastFail ?? 0,
-      blockedSkipped: sec?.dastBlocked ?? 0,
+      designed: dastTotal || 335,
+      discovered: dastTotal,
+      executed: dastTotal,
+      total: dastTotal,
+      passed: dastPass,
+      failed: dastFail,
+      blocked: dastBlocked,
+      skipped: dastSkipped,
+      blockedSkipped: dastBlocked + dastSkipped,
+      dast: {
+        designed: 335,
+        executed: dastTotal,
+        passed: dastPass,
+        failed: dastFail,
+        blocked: dastBlocked,
+        skipped: dastSkipped,
+      },
+      sast: {
+        designed: 10,
+        executed: sastChecks,
+        openFindings: openSast,
+        passed: openSast === 0 ? sastChecks : Math.max(0, sastChecks - openSast),
+      },
+      evidenceCount: sec?.evidenceCount ?? 0,
       durationSec: 'N/A',
       status: sec?.status ?? 'FAIL',
     },
   ];
 }
 
-function handleBundleFinal() {
-  const finalDir = path.join(ROOT, 'FINAL REPORTS');
+function verifyProvenanceAndCollect({ artifactsDir, runId, sha, maxAgeHours = 6 }) {
+  const collected = {};
+  const errors = [];
+  const nowMs = Date.now();
+  const maxAgeMs = maxAgeHours * 3600 * 1000;
+
+  for (const [suiteKey, spec] of Object.entries(SUITE_SPECS)) {
+    const expectedDirName = `${spec.artifactPrefix}-${runId}-${sha}`;
+    const suiteArtDir = path.join(artifactsDir, expectedDirName);
+    if (!fs.existsSync(suiteArtDir)) {
+      errors.push(`Missing artifact directory for ${suiteKey}: ${expectedDirName}`);
+      continue;
+    }
+
+    const provPath = findFileInDir(suiteArtDir, spec.provenance);
+    if (!provPath || fs.statSync(provPath).size === 0) {
+      errors.push(`Missing or empty provenance file ${spec.provenance} in ${expectedDirName}`);
+      continue;
+    }
+
+    let prov;
+    try {
+      prov = JSON.parse(fs.readFileSync(provPath, 'utf8'));
+    } catch (e) {
+      errors.push(`Invalid JSON in ${spec.provenance}: ${e.message}`);
+      continue;
+    }
+
+    if (String(prov.runId) !== String(runId)) {
+      errors.push(`Provenance runId mismatch for ${suiteKey}: expected ${runId}, got ${prov.runId}`);
+    }
+    if (String(prov.sha) !== String(sha)) {
+      errors.push(`Provenance sha mismatch for ${suiteKey}: expected ${sha}, got ${prov.sha}`);
+    }
+    const provTime = Date.parse(prov.createdAt || '');
+    if (!Number.isFinite(provTime) || nowMs - provTime > maxAgeMs || provTime - nowMs > 5 * 60 * 1000) {
+      errors.push(`Provenance timestamp out of current-run window for ${suiteKey}: ${prov.createdAt}`);
+    }
+
+    const resolved = {};
+    for (const key of ['xlsx', 'html', 'json']) {
+      const fname = spec[key];
+      const found = findFileInDir(suiteArtDir, fname);
+      if (!found || fs.statSync(found).size === 0) {
+        errors.push(`Missing or empty ${fname} in ${expectedDirName}`);
+        continue;
+      }
+      const actualSize = fs.statSync(found).size;
+      const actualHash = sha256File(found);
+      const expectedMeta = prov.files && prov.files[fname];
+      if (!expectedMeta || expectedMeta.size !== actualSize || expectedMeta.sha256 !== actualHash) {
+        errors.push(`Provenance hash/size mismatch for ${fname} in ${suiteKey}`);
+        continue;
+      }
+      resolved[key] = found;
+    }
+
+    if (resolved.json) {
+      try {
+        const jsonObj = JSON.parse(fs.readFileSync(resolved.json, 'utf8'));
+        const tsCandidate = jsonObj.timestamp || jsonObj.summary?.completedAt || jsonObj.summary?.generatedAt || jsonObj.execution?.timestamp;
+        if (tsCandidate) {
+          const t = Date.parse(tsCandidate);
+          if (!Number.isFinite(t) || nowMs - t > maxAgeMs) {
+            errors.push(`Historical/stale report timestamp in ${spec.json} for ${suiteKey}: ${tsCandidate}`);
+          }
+        }
+        if (suiteKey === 'k6' && /windows/i.test(String(jsonObj.execution?.k6Version || ''))) {
+          errors.push(`Historical Windows k6 report detected in ${spec.json}`);
+        }
+      } catch (e) {
+        errors.push(`Invalid JSON in ${spec.json}: ${e.message}`);
+      }
+    }
+
+    collected[suiteKey] = resolved;
+  }
+
+  return { collected, errors };
+}
+
+function handleBundleFinal(options = {}) {
+  const artifactsDir = options.artifactsDir || process.env.CI_ARTIFACTS_DIR || '';
+  const sha = options.sha || process.env.GITHUB_SHA || '';
+  const runId = options.runId || process.env.GITHUB_RUN_ID || '';
+  const outRoot = options.outRoot || ROOT;
+  const finalDir = path.join(outRoot, 'FINAL REPORTS');
+
+  if (!artifactsDir) {
+    console.error('Refusing to bundle without --artifacts-dir / CI_ARTIFACTS_DIR (historical repo fallback is disabled).');
+    process.exit(1);
+  }
+  if (!runId || !sha) {
+    console.error('Missing GITHUB_RUN_ID or GITHUB_SHA for provenance verification.');
+    process.exit(1);
+  }
+
+  const { collected, errors } = verifyProvenanceAndCollect({
+    artifactsDir: path.resolve(artifactsDir),
+    runId,
+    sha,
+    maxAgeHours: Number(options.maxAgeHours || 6),
+  });
+
+  if (errors.length > 0) {
+    console.error('PROVENANCE / ARTIFACT VALIDATION FAILED:');
+    for (const err of errors) console.error(' - ' + err);
+    process.exit(1);
+  }
+
+  if (fs.existsSync(finalDir)) fs.rmSync(finalDir, { recursive: true, force: true });
   fs.mkdirSync(finalDir, { recursive: true });
 
   const copyPairs = [
-    [path.join(ROOT, 'Selenium Testing', 'reports', 'Selenium_Test_Report.xlsx'), 'Selenium_Test_Report.xlsx'],
-    [path.join(ROOT, 'Selenium Testing', 'reports', 'Selenium_Test_Report.html'), 'Selenium_Test_Report.html'],
-    [path.join(ROOT, 'Appium Testing', 'reports', 'Appium_Test_Report.xlsx'), 'Appium_Test_Report.xlsx'],
-    [path.join(ROOT, 'Appium Testing', 'reports', 'Appium_Test_Report.html'), 'Appium_Test_Report.html'],
-    [path.join(ROOT, 'Load Testing', 'reports', 'Load_Test_Report.xlsx'), 'Load_Test_Report.xlsx'],
-    [path.join(ROOT, 'Load Testing', 'reports', 'Load_Test_Report.html'), 'Load_Test_Report.html'],
-    [path.join(ROOT, 'Vulnerability Testing', 'Vulnerability_Test_Report.xlsx'), 'Vulnerability_Test_Report.xlsx'],
-    [path.join(ROOT, 'Vulnerability Testing', 'Vulnerability_Test_Report.html'), 'Vulnerability_Test_Report.html'],
+    [collected.selenium.xlsx, SUITE_SPECS.selenium.xlsx],
+    [collected.selenium.html, SUITE_SPECS.selenium.html],
+    [collected.appium.xlsx, SUITE_SPECS.appium.xlsx],
+    [collected.appium.html, SUITE_SPECS.appium.html],
+    [collected.k6.xlsx, SUITE_SPECS.k6.xlsx],
+    [collected.k6.html, SUITE_SPECS.k6.html],
+    [collected.security.xlsx, SUITE_SPECS.security.xlsx],
+    [collected.security.html, SUITE_SPECS.security.html],
   ];
 
   const missing = [];
   for (const [src, name] of copyPairs) {
-    if (!fs.existsSync(src) || fs.statSync(src).size === 0) {
+    if (!src || !fs.existsSync(src) || fs.statSync(src).size === 0) {
       missing.push(name);
     } else {
       fs.copyFileSync(src, path.join(finalDir, name));
     }
   }
 
-  const readJson = (p) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null);
+  if (missing.length > 0) {
+    console.error('Missing required reports in FINAL REPORTS:', missing);
+    process.exit(1);
+  }
+
+  const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
   const suites = summarizeSuites({
-    sel: readJson(path.join(ROOT, 'Selenium Testing', 'reports', 'selenium-results.json')),
-    app: readJson(path.join(ROOT, 'Appium Testing', 'reports', 'appium-results.json')),
-    load: readJson(path.join(ROOT, 'Load Testing', 'reports', 'load-test-results.json')),
-    sec: readJson(path.join(ROOT, 'Vulnerability Testing', 'security-ci-summary.json')),
+    sel: readJson(collected.selenium.json),
+    app: readJson(collected.appium.json),
+    load: readJson(collected.k6.json),
+    sec: readJson(collected.security.json),
   });
 
-  const sha = process.env.GITHUB_SHA || 'local';
-  const runId = process.env.GITHUB_RUN_ID || 'local';
   const ts = new Date().toISOString();
-
   const md = `# CivicLens Consolidated CI Final Reports
 
 - **Execution Timestamp (UTC)**: \`${ts}\`
 - **Git Commit SHA**: \`${sha}\`
 - **GitHub Run ID**: \`${runId}\`
+- **Provenance Verified**: \`true\`
 
 | Test Suite | Designed | Executed | Passed | Failed | Blocked/Skipped | Duration (s) | Status |
 |---|---:|---:|---:|---:|---:|---:|---|
-${suites.map((s) => `| ${s.name} | ${s.designed} | ${s.total} | ${s.passed} | ${s.failed} | ${s.blockedSkipped} | ${s.durationSec} | **${s.status}** |`).join('\n')}
+${suites.map((s) => `| ${s.name} | ${s.designed} | ${s.executed} | ${s.passed} | ${s.failed} | ${s.blockedSkipped} | ${s.durationSec} | **${s.status}** |`).join('\n')}
 `;
 
   fs.writeFileSync(path.join(finalDir, 'README.md'), md, 'utf8');
-  fs.writeFileSync(path.join(finalDir, 'ci-execution-summary.json'), JSON.stringify({ timestamp: ts, sha, runId, missing, suites }, null, 2), 'utf8');
+  fs.writeFileSync(
+    path.join(finalDir, 'ci-execution-summary.json'),
+    JSON.stringify({ timestamp: ts, sha, runId, provenanceVerified: true, missing: [], suites }, null, 2),
+    'utf8'
+  );
 
-  if (missing.length > 0) {
-    console.error('Missing required reports in FINAL REPORTS:', missing);
+  console.log(`Successfully assembled provenance-verified FINAL REPORTS/ for run ${runId} (${sha}).`);
+}
+
+function handleVerifyZip(zipPath) {
+  const absZip = path.resolve(zipPath);
+  if (!fs.existsSync(absZip) || fs.statSync(absZip).size === 0) {
+    console.error(`Missing or empty ZIP: ${absZip}`);
     process.exit(1);
   }
-  console.log('Successfully assembled FINAL REPORTS/ with all 8 primary reports.');
+  const required = [
+    'Selenium_Test_Report.xlsx',
+    'Selenium_Test_Report.html',
+    'Appium_Test_Report.xlsx',
+    'Appium_Test_Report.html',
+    'Load_Test_Report.xlsx',
+    'Load_Test_Report.html',
+    'Vulnerability_Test_Report.xlsx',
+    'Vulnerability_Test_Report.html',
+    'README.md',
+    'ci-execution-summary.json',
+  ];
+  let listing = '';
+  try {
+    if (process.platform === 'win32') {
+      listing = execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.IO.Compression.FileSystem; $z = [System.IO.Compression.ZipFile]::OpenRead('${absZip.replace(/'/g, "''")}'); $z.Entries | ForEach-Object { "$($_.FullName)|$($_.Length)" }; $z.Dispose()`], { encoding: 'utf8' });
+    } else {
+      execFileSync('unzip', ['-t', absZip], { stdio: 'inherit' });
+      listing = execFileSync('unzip', ['-l', absZip], { encoding: 'utf8' });
+    }
+  } catch (err) {
+    console.error(`ZIP integrity check failed for ${absZip}: ${err.message}`);
+    process.exit(1);
+  }
+  for (const name of required) {
+    if (!listing.includes(name)) {
+      console.error(`ZIP missing required entry: ${name}`);
+      process.exit(1);
+    }
+  }
+  if (/FINAL_REPORTS\.zip/i.test(listing)) {
+    console.error('ZIP must not contain a nested FINAL_REPORTS.zip');
+    process.exit(1);
+  }
+  console.log(`ZIP verified cleanly: ${absZip} (all ${required.length} required entries present, no nested ZIP).`);
 }
 
 if (require.main === module) {
   (async () => {
     const arg = process.argv[2];
+    const getFlag = (name) => {
+      const idx = process.argv.indexOf(name);
+      return idx !== -1 ? process.argv[idx + 1] : undefined;
+    };
     if (arg === '--security-html') await handleSecurityHtml();
     else if (arg === '--check-k6') handleCheckK6();
-    else if (arg === '--bundle-final') handleBundleFinal();
+    else if (arg === '--stamp-provenance') handleStampProvenance(process.argv[3]);
+    else if (arg === '--bundle-final') {
+      handleBundleFinal({
+        artifactsDir: getFlag('--artifacts-dir'),
+        runId: getFlag('--run-id'),
+        sha: getFlag('--sha'),
+        outRoot: getFlag('--out-root'),
+      });
+    } else if (arg === '--verify-zip') handleVerifyZip(process.argv[3] || path.join(ROOT, 'FINAL_REPORTS.zip'));
     else {
-      console.error('Usage: node scripts/ci-report-helper.js [--security-html|--check-k6|--bundle-final]');
+      console.error('Usage: node scripts/ci-report-helper.js [--security-html|--check-k6|--stamp-provenance <suite>|--bundle-final --artifacts-dir <dir>|--verify-zip <zip>]');
       process.exit(1);
     }
   })();
 }
 
-module.exports = { summarizeSuites, checkK6Results, evaluateSecurityResults };
+module.exports = { summarizeSuites, checkK6Results, evaluateSecurityResults, verifyProvenanceAndCollect, handleBundleFinal, handleVerifyZip };
