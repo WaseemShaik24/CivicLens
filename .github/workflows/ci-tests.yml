@@ -1,5 +1,5 @@
-name: CivicLens Enterprise CI Test Automation
-run-name: "CivicLens Enterprise CI (#${{ github.run_number }} @ ${{ github.sha }})"
+name: CivicLens 4-Suite Test Automation (Selenium, Appium, k6 & Security)
+run-name: "CivicLens 4-Suite Tests (Selenium, Appium, k6 & Security) #${{ github.run_number }}"
 
 on:
   push:
