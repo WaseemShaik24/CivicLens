@@ -31,9 +31,19 @@ class ProfilePage extends BasePage {
   }
 
   async signOut() {
-    await this.scrollTo('btnCitizenSignOut');
+    // Scroll past btnCitizenSignOut to btnDeleteCitizenAccount so Sign Out sits cleanly above the bottom nav bar.
+    await this.scrollTo('btnDeleteCitizenAccount').catch(() => {});
+    await this.driver.pause(300);
+    if (!(await this.isDisplayed('btnCitizenSignOut', 2000))) {
+      await this.scrollTo('btnCitizenSignOut');
+    }
     await this.tap('btnCitizenSignOut');
-    await this.driver.pause(400);
+    await this.driver.pause(600);
+    const act = await this.currentActivity().catch(() => '');
+    if (act.includes('MainActivity') && (await this.isDisplayed('btnCitizenSignOut', 1000))) {
+      await this.tap('btnCitizenSignOut');
+      await this.driver.pause(600);
+    }
     try {
       const okBtn = await this.driver.$('id=android:id/button1');
       if (await okBtn.isDisplayed()) await okBtn.click();
