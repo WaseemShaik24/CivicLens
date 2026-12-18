@@ -67,24 +67,32 @@ async function main() {
     await driver.pause(2000);
     // Point native app's built-in Server URL setting to http://127.0.0.1:3000 (tunneled via adb reverse)
     try {
-      const srvBtn = await driver.$(`id=${config.APP_PACKAGE}:id/tvServerUrl`);
+      const srvBtn = await driver.$(`android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("${config.APP_PACKAGE}:id/tvServerUrl"))`);
       await srvBtn.waitForDisplayed({ timeout: 10000 });
       await srvBtn.click();
-      const input = await driver.$('android=new UiSelector().resourceId("android:id/custom").childSelector(new UiSelector().className("android.widget.EditText"))');
+      const input = await driver.$('android=new UiSelector().className("android.widget.EditText")');
       await input.waitForDisplayed({ timeout: 5000 });
       await input.clearValue();
       await input.setValue('http://127.0.0.1:3000');
-      try { await driver.hideKeyboard(); } catch {}
       const saveBtn = await driver.$('id=android:id/button1');
       await saveBtn.waitForDisplayed({ timeout: 5000 });
       await saveBtn.click();
       await driver.pause(500);
+      await driver.$('android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("' + config.APP_PACKAGE + ':id/ivLogo"))').catch(() => {});
+      console.log('[Appium Setup] Server URL configured to http://127.0.0.1:3000');
       runner.log('Appium UiAutomator2 session established in PORTRAIT (Server URL -> http://127.0.0.1:3000).');
     } catch (srvErr) {
+      const curAct = await driver.getCurrentActivity().catch(() => 'unknown');
+      console.error(`[Appium Setup] Warning: Server URL dialog configuration failed (${srvErr.message}); activity=${curAct}`);
+      try {
+        const src = await driver.getPageSource();
+        const ids = [...src.matchAll(/resource-id="([^"]+)"/g)].map((m) => m[1]).slice(0, 20);
+        console.error('[Appium Setup] Visible resource-ids:', ids.join(', '));
+      } catch {}
       runner.log(`Warning: Server URL dialog configuration failed (${srvErr.message}); relaunching app to clear any open dialog.`);
       await driver.terminateApp(config.APP_PACKAGE).catch(() => {});
       await driver.activateApp(config.APP_PACKAGE).catch(() => {});
-      await driver.pause(1500);
+      await driver.pause(2000);
     }
 
     const selected = moduleFilter ? modules.filter((m) => m.name.includes(moduleFilter)) : modules;
