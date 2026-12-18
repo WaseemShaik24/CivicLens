@@ -39,6 +39,19 @@ function configureEmulatorBackendRouting() {
   } catch {}
 }
 
+async function dismissSystemAnrDialog(driver) {
+  try {
+    const waitBtn = await driver.$('id=android:id/aerr_wait');
+    if (await waitBtn.isDisplayed().catch(() => false)) {
+      console.log('[Appium Setup] Dismissing Android ANR dialog (Wait)...');
+      await waitBtn.click();
+      await driver.pause(1000);
+      return true;
+    }
+  } catch {}
+  return false;
+}
+
 async function main() {
   const startedAt = new Date().toISOString();
   const moduleFilter = process.argv.find((a) => a.startsWith('--module='))?.split('=')[1];
@@ -65,34 +78,40 @@ async function main() {
     await driver.setOrientation('PORTRAIT').catch(() => {});
     await driver.activateApp(config.APP_PACKAGE);
     await driver.pause(2000);
+    await dismissSystemAnrDialog(driver);
     // Point native app's built-in Server URL setting to http://127.0.0.1:3000 (tunneled via adb reverse)
-    try {
-      const srvBtn = await driver.$(`android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("${config.APP_PACKAGE}:id/tvServerUrl"))`);
-      await srvBtn.waitForDisplayed({ timeout: 10000 });
-      await srvBtn.click();
-      const input = await driver.$('android=new UiSelector().className("android.widget.EditText")');
-      await input.waitForDisplayed({ timeout: 5000 });
-      await input.clearValue();
-      await input.setValue('http://127.0.0.1:3000');
-      const saveBtn = await driver.$('id=android:id/button1');
-      await saveBtn.waitForDisplayed({ timeout: 5000 });
-      await saveBtn.click();
-      await driver.pause(500);
-      await driver.$('android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("' + config.APP_PACKAGE + ':id/ivLogo"))').catch(() => {});
-      console.log('[Appium Setup] Server URL configured to http://127.0.0.1:3000');
-      runner.log('Appium UiAutomator2 session established in PORTRAIT (Server URL -> http://127.0.0.1:3000).');
-    } catch (srvErr) {
-      const curAct = await driver.getCurrentActivity().catch(() => 'unknown');
-      console.error(`[Appium Setup] Warning: Server URL dialog configuration failed (${srvErr.message}); activity=${curAct}`);
+    for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        const src = await driver.getPageSource();
-        const ids = [...src.matchAll(/resource-id="([^"]+)"/g)].map((m) => m[1]).slice(0, 20);
-        console.error('[Appium Setup] Visible resource-ids:', ids.join(', '));
-      } catch {}
-      runner.log(`Warning: Server URL dialog configuration failed (${srvErr.message}); relaunching app to clear any open dialog.`);
-      await driver.terminateApp(config.APP_PACKAGE).catch(() => {});
-      await driver.activateApp(config.APP_PACKAGE).catch(() => {});
-      await driver.pause(2000);
+        await dismissSystemAnrDialog(driver);
+        const srvBtn = await driver.$(`android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("${config.APP_PACKAGE}:id/tvServerUrl"))`);
+        await srvBtn.waitForDisplayed({ timeout: 10000 });
+        await srvBtn.click();
+        const input = await driver.$('android=new UiSelector().className("android.widget.EditText")');
+        await input.waitForDisplayed({ timeout: 5000 });
+        await input.clearValue();
+        await input.setValue('http://127.0.0.1:3000');
+        const saveBtn = await driver.$('id=android:id/button1');
+        await saveBtn.waitForDisplayed({ timeout: 5000 });
+        await saveBtn.click();
+        await driver.pause(500);
+        await driver.$('android=new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("' + config.APP_PACKAGE + ':id/ivLogo"))').catch(() => {});
+        console.log('[Appium Setup] Server URL configured to http://127.0.0.1:3000');
+        runner.log('Appium UiAutomator2 session established in PORTRAIT (Server URL -> http://127.0.0.1:3000).');
+        break;
+      } catch (srvErr) {
+        const curAct = await driver.getCurrentActivity().catch(() => 'unknown');
+        console.error(`[Appium Setup] Attempt ${attempt} Server URL config failed (${srvErr.message}); activity=${curAct}`);
+        try {
+          const src = await driver.getPageSource();
+          const ids = [...src.matchAll(/resource-id="([^"]+)"/g)].map((m) => m[1]).slice(0, 20);
+          console.error('[Appium Setup] Visible resource-ids:', ids.join(', '));
+        } catch {}
+        await dismissSystemAnrDialog(driver);
+        runner.log(`Warning: Server URL dialog configuration failed attempt ${attempt} (${srvErr.message}); relaunching app.`);
+        await driver.terminateApp(config.APP_PACKAGE).catch(() => {});
+        await driver.activateApp(config.APP_PACKAGE).catch(() => {});
+        await driver.pause(2000);
+      }
     }
 
     const selected = moduleFilter ? modules.filter((m) => m.name.includes(moduleFilter)) : modules;
