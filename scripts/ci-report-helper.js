@@ -572,7 +572,7 @@ function handleVerifyZip(zipPath) {
       listing = execFileSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.IO.Compression.FileSystem; $z = [System.IO.Compression.ZipFile]::OpenRead('${absZip.replace(/'/g, "''")}'); $z.Entries | ForEach-Object { "$($_.FullName)|$($_.Length)" }; $z.Dispose()`], { encoding: 'utf8' });
     } else {
       execFileSync('unzip', ['-t', absZip], { stdio: 'inherit' });
-      listing = execFileSync('unzip', ['-l', absZip], { encoding: 'utf8' });
+      listing = execFileSync('unzip', ['-Z1', absZip], { encoding: 'utf8' });
     }
   } catch (err) {
     console.error(`ZIP integrity check failed for ${absZip}: ${err.message}`);
