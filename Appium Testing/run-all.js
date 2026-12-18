@@ -64,22 +64,28 @@ async function main() {
     driver = await createAppiumDriver();
     await driver.setOrientation('PORTRAIT').catch(() => {});
     await driver.activateApp(config.APP_PACKAGE);
-    await driver.pause(1500);
+    await driver.pause(2000);
     // Point native app's built-in Server URL setting to http://127.0.0.1:3000 (tunneled via adb reverse)
     try {
-      const srvBtn = await driver.$('android=new UiSelector().textContains("Server:")');
-      if (await srvBtn.isDisplayed()) {
-        await srvBtn.click();
-        await driver.pause(400);
-        const input = await driver.$('android=new UiSelector().className("android.widget.EditText")');
-        await input.clearValue();
-        await input.setValue('http://127.0.0.1:3000');
-        const saveBtn = await driver.$('android=new UiSelector().textMatches("(?i)(save|ok|apply)")');
-        await saveBtn.click();
-        await driver.pause(500);
-      }
-    } catch {}
-    runner.log('Appium UiAutomator2 session established in PORTRAIT (Server URL -> http://127.0.0.1:3000).');
+      const srvBtn = await driver.$(`id=${config.APP_PACKAGE}:id/tvServerUrl`);
+      await srvBtn.waitForDisplayed({ timeout: 10000 });
+      await srvBtn.click();
+      const input = await driver.$('android=new UiSelector().resourceId("android:id/custom").childSelector(new UiSelector().className("android.widget.EditText"))');
+      await input.waitForDisplayed({ timeout: 5000 });
+      await input.clearValue();
+      await input.setValue('http://127.0.0.1:3000');
+      try { await driver.hideKeyboard(); } catch {}
+      const saveBtn = await driver.$('id=android:id/button1');
+      await saveBtn.waitForDisplayed({ timeout: 5000 });
+      await saveBtn.click();
+      await driver.pause(500);
+      runner.log('Appium UiAutomator2 session established in PORTRAIT (Server URL -> http://127.0.0.1:3000).');
+    } catch (srvErr) {
+      runner.log(`Warning: Server URL dialog configuration failed (${srvErr.message}); relaunching app to clear any open dialog.`);
+      await driver.terminateApp(config.APP_PACKAGE).catch(() => {});
+      await driver.activateApp(config.APP_PACKAGE).catch(() => {});
+      await driver.pause(1500);
+    }
 
     const selected = moduleFilter ? modules.filter((m) => m.name.includes(moduleFilter)) : modules;
     for (const mod of selected) {
@@ -104,6 +110,13 @@ async function main() {
       defects: runner.defects,
       cleanupSummary,
     });
+    const nonPassing = runner.results.filter((r) => r.status !== 'PASS');
+    if (nonPassing.length > 0) {
+      console.log('=== APPIUM NON-PASSING TEST DETAILS ===');
+      for (const r of nonPassing) {
+        console.log(`${r.status} ${r.id} [${r.module}] - ${r.failureReason || r.actual}`);
+      }
+    }
     console.log('=== APPIUM PHASE 3 SUMMARY ===');
     console.log(JSON.stringify({ ...summary, cleanupSummary, reportPaths }, null, 2));
     if (summary.failed > 0 || summary.blocked > 0 || summary.executed === 0) process.exitCode = 1;
