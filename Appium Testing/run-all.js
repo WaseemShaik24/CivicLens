@@ -106,7 +106,7 @@ async function main() {
     });
     console.log('=== APPIUM PHASE 3 SUMMARY ===');
     console.log(JSON.stringify({ ...summary, cleanupSummary, reportPaths }, null, 2));
-    if (summary.failed > 0) process.exitCode = 1;
+    if (summary.failed > 0 || summary.blocked > 0 || summary.executed === 0) process.exitCode = 1;
   }
 }
 

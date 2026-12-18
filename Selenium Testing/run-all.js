@@ -91,7 +91,14 @@ async function main() {
     console.log('=== SELENIUM PHASE 2 SUMMARY ===');
     console.log(JSON.stringify({ ...summary, cleanupSummary, postCleanup: after, reportPaths }, null, 2));
 
-    if (summary.failed > 0) {
+    if (summary.failed > 0 || summary.blocked > 0 || summary.executed === 0) {
+      const nonPass = runner.results.filter((r) => r.status !== 'PASS');
+      if (nonPass.length > 0) {
+        console.error('=== SELENIUM NON-PASSING TEST DETAILS ===');
+        for (const t of nonPass) {
+          console.error(`${t.status} ${t.id} [${t.module}] - ${t.failureReason || t.actual}`);
+        }
+      }
       process.exitCode = 1;
     }
   }

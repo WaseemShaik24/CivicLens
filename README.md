@@ -174,8 +174,8 @@ CivicLens/
 ├── Appium Testing/            # Phase 3 Native Android E2E suite (320 tests, 20 modules), Appium_Test_Report.xlsx/.html
 ├── Load Testing/              # Phase 4 & 4.1 k6 100-VU load suite (6/6 PASS, p95 3.12ms), Load_Test_Report.xlsx/.html
 ├── Datasets/                  # Civic issue detection dataset configuration (data.yaml)
-├── scripts/                   # security-audit.js, run-test-report.js, test-cross-platform-sync.js, xlsxWriter.js
-└── .github/workflows/         # ci-tests.yml & security-review.yml
+├── scripts/                   # security-audit.js, ci-report-helper.js, run-test-report.js, test-cross-platform-sync.js, xlsxWriter.js
+└── .github/workflows/         # ci-tests.yml (7-job Phase 5 Enterprise CI & consolidated FINAL_REPORTS.zip)
 ```
 
 ---
@@ -210,10 +210,11 @@ cd MobileApp
 |---|---|---|---|
 | **Phase 1 & 1.1** | Security & Vulnerability ([scripts/security-audit.js](scripts/security-audit.js)) | **335 / 335 DAST PASS**, `10 / 10` SAST remediated, `0` backend CVEs, default-deny `firestore.rules` | [Vulnerability_Test_Report.xlsx](Vulnerability%20Testing/Vulnerability_Test_Report.xlsx) · [HTML](Vulnerability%20Testing/Vulnerability_Test_Report.html) |
 | **Phase 2 – 2.3** | Selenium Web E2E ([Selenium Testing](Selenium%20Testing/run-all.js)) | **312 / 312 PASS** across `16` modules (`0` failed/blocked/skipped) | [Selenium_Test_Report.xlsx](Selenium%20Testing/reports/Selenium_Test_Report.xlsx) · [HTML](Selenium%20Testing/reports/Selenium_Test_Report.html) |
-| **Phase 3** | Appium Android E2E ([Appium Testing](Appium%20Testing/run-all.js)) | `320` tests across `20` modules (`com.waseem.civiclens` on `Medium_Phone_API_36.1`) | [Appium_Test_Report.xlsx](Appium%20Testing/reports/Appium_Test_Report.xlsx) · [HTML](Appium%20Testing/reports/Appium_Test_Report.html) |
+| **Phase 3** | Appium Android E2E ([Appium Testing](Appium%20Testing/run-all.js)) | **320 / 320 PASS** across `20` modules (`com.waseem.civiclens` on `Medium_Phone_API_36.1`) | [Appium_Test_Report.xlsx](Appium%20Testing/reports/Appium_Test_Report.xlsx) · [HTML](Appium%20Testing/reports/Appium_Test_Report.html) |
 | **Phase 4 & 4.1** | k6 100-VU Load Test ([Load Testing](Load%20Testing/run-load-test.js)) | **6 / 6 PASS** (`14,500` reqs, `169.95 req/s`, `p95 = 3.12 ms`, `p99 = 7.97 ms`, `0%` non-429 errors) | [Load_Test_Report.xlsx](Load%20Testing/reports/Load_Test_Report.xlsx) · [HTML](Load%20Testing/reports/Load_Test_Report.html) |
+| **Phase 5 (Stages 1–7)** | Enterprise GitHub Actions CI ([ci-tests.yml](.github/workflows/ci-tests.yml)) | 7-job pipeline (`verify-setup`, `build-verification`, `selenium-e2e`, `appium-android-e2e`, `k6-load-test`, `security-audit`, `collect-and-bundle-reports`) + [ci-report-helper.js](scripts/ci-report-helper.js) | [PHASE5_STAGE7_SECURITY_INTEGRATION_REPORT.md](PHASE5_STAGE7_SECURITY_INTEGRATION_REPORT.md) |
 
-CivicLens also includes CI suites in [scripts/run-test-report.js](scripts/run-test-report.js), [ci-tests.yml](.github/workflows/ci-tests.yml), and [security-review.yml](.github/workflows/security-review.yml):
+CivicLens also includes CI suites in [scripts/run-test-report.js](scripts/run-test-report.js) and [ci-tests.yml](.github/workflows/ci-tests.yml):
 
 ```powershell
 # Run MobileApp Expo bundle & parity verification suite

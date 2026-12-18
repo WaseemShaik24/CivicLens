@@ -407,6 +407,11 @@ async function main() {
   const outPaths = await generateAllReports(reportData, cfg.REPORTS_DIR);
   console.log('Generated reports:', outPaths);
   console.log('Summary:', JSON.stringify(reportData.summary, null, 2));
+
+  const failedThresholds = thresholds.filter(t => t.status !== 'PASS');
+  if (k6ExitCode !== 0 || totalRequests === 0 || failedThresholds.length > 0) {
+    process.exitCode = 1;
+  }
 }
 
 main().catch((err) => {

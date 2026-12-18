@@ -23,5 +23,9 @@ module.exports = {
   SCREENSHOTS_DIR: path.join(ROOT_DIR, 'screenshots'),
   LOGS_DIR: path.join(ROOT_DIR, 'logs'),
   FIXTURES_DIR: path.join(ROOT_DIR, 'fixtures'),
-  ADB_PATH: process.env.ADB_PATH || path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk', 'platform-tools', 'adb.exe'),
+  ADB_PATH: process.env.ADB_PATH || (
+    process.platform === 'win32'
+      ? path.join(process.env.LOCALAPPDATA || '', 'Android', 'Sdk', 'platform-tools', 'adb.exe')
+      : (process.env.ANDROID_HOME ? path.join(process.env.ANDROID_HOME, 'platform-tools', 'adb') : 'adb')
+  ),
 };

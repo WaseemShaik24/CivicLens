@@ -131,7 +131,7 @@ function discoverEndpoints() {
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const mExact = line.match(/req\.url\s*(?:===|\.startsWith\()\s*['"`]([^'"`]+)['"`].*req\.method\s*===\s*['"`]([A-Z]+)['"`]/);
+    const mExact = line.match(/req\.url(?:\.split\(['"`]\?['"`]\)\[0\])?\s*(?:===|\.startsWith\()\s*['"`]([^'"`]+)['"`].*req\.method\s*===\s*['"`]([A-Z]+)['"`]/);
     const mRegex = line.match(/req\.url\.match\(\/\^([^/]+(?:\[^\/\]\+[^/]*)*)\$\/\).*req\.method\s*===\s*['"`]([A-Z]+)['"`]/);
     const mAlt = line.match(/\(req\.url\s*===\s*['"`]([^'"`]+)['"`]\s*\|\|\s*req\.url\s*===\s*['"`]([^'"`]+)['"`]\).*req\.method\s*===\s*['"`]([A-Z]+)['"`]/);
 

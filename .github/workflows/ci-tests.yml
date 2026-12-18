@@ -1,5 +1,5 @@
-name: CivicLens 4-Suite CI & Excel Reports
-run-name: "CivicLens: AI-Powered Municipal Infrastructure Auditor (WebApp, MobileApp & Shared Backend)"
+name: CivicLens Enterprise CI Test Automation
+run-name: "CivicLens Enterprise CI (#${{ github.run_number }} @ ${{ github.sha }})"
 
 on:
   push:
@@ -12,228 +12,472 @@ permissions:
   contents: read
   security-events: write
 
+env:
+  NODE_VERSION: "22"
+  FIXER_ACCESS_CODE: "GOV-FIXER-2026"
+  CI_FIXER_SECRET: "ci-ephemeral-fixer-secret-${{ github.run_id }}"
+  CI_CITIZEN_SECRET: "ci-ephemeral-citizen-secret-${{ github.run_id }}"
+
 jobs:
-  test-1-backend-api:
-    name: "Test 1: WebApp Backend API & Auth"
+  verify-setup:
+    name: "1. Repository & Dependency Verification"
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            WebApp/Backend/package-lock.json
+            Selenium Testing/package-lock.json
+            Appium Testing/package-lock.json
+            Load Testing/package-lock.json
 
-      - name: Install Backend dependencies
-        working-directory: WebApp/Backend
-        run: npm ci || npm install
+      - name: Install & verify npm dependencies across all suites
+        run: |
+          npm --prefix WebApp/Backend ci
+          npm --prefix "Selenium Testing" ci
+          npm --prefix "Appium Testing" ci
+          npm --prefix "Load Testing" ci
 
-      - name: Run Test 1 & Generate Excel Report
-        run: node scripts/run-test-report.js --suite=1
-
-      - name: Upload Test 1 Excel Report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-1-backend-api-excel-report
-          path: test-reports/test-1-backend-api-report.xlsx
-          if-no-files-found: warn
-
-  test-2-frontend-ai:
-    name: "Test 2: WebApp Frontend & AI Engine"
+  build-verification:
+    name: "2. WebApp & Android Build Verification"
+    needs: [verify-setup]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: WebApp/Backend/package-lock.json
 
-      - name: Install Backend dependencies
-        working-directory: WebApp/Backend
-        run: npm ci || npm install
+      - name: Install WebApp Backend dependencies & verify startup
+        run: |
+          npm --prefix WebApp/Backend ci
+          node -c WebApp/Backend/server.js
+          FIXER_TOKEN_SECRET="$CI_FIXER_SECRET" CITIZEN_TOKEN_SECRET="$CI_CITIZEN_SECRET" node WebApp/Backend/server.js > backend-build-check.log 2>&1 &
+          PID=$!
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:3000/api/rates > /dev/null; then
+              echo "WebApp Backend healthy (HTTP 200)"
+              break
+            fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:3000/api/rates
+          kill $PID || true
 
-      - name: Run Test 2 & Generate Excel Report
-        run: node scripts/run-test-report.js --suite=2
-
-      - name: Upload Test 2 Excel Report
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-2-frontend-ai-excel-report
-          path: test-reports/test-2-frontend-ai-report.xlsx
-          if-no-files-found: warn
-
-  test-3-android-mobile:
-    name: "Test 3: Native Android MobileApp"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Setup Node.js 20
-        uses: actions/setup-node@v5
-        with:
-          node-version: "20"
-
-      - name: Setup Java 17
+      - name: Setup Java 17 & Gradle for Android
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare CI Android placeholders if absent
+      - name: Prepare CI Android config placeholders if absent
+        working-directory: MobileApp
         run: |
-          if [ ! -f MobileApp/app/google-services.json ]; then
-            cat << 'EOF' > MobileApp/app/google-services.json
+          if [ ! -f "app/google-services.json" ]; then
+            cat <<'EOF' > app/google-services.json
           {
-            "project_info": { "project_number": "1082190081834", "project_id": "civiclens-92e4c" },
+            "project_info": { "project_number": "000000000000", "project_id": "civiclens-ci-mock" },
             "client": [{
-              "client_info": { "mobilesdk_app_id": "1:1082190081834:android:0000000000000000", "android_client_info": { "package_name": "com.waseem.civiclens" } },
-              "api_key": [{ "current_key": "AIzaSyCIPlaceholderKeyForGitHubActionsOnly" }]
+              "client_info": { "mobilesdk_app_id": "1:000000000000:android:0000000000000000", "android_client_info": { "package_name": "com.waseem.civiclens" } },
+              "api_key": [{ "current_key": "CI_MOCK_KEY_FOR_GRADLE_BUILD" }]
             }],
             "configuration_version": "1"
           }
           EOF
           fi
-          if [ ! -f MobileApp/app/src/main/res/values/google_maps_api.xml ]; then
-            cat << 'EOF' > MobileApp/app/src/main/res/values/google_maps_api.xml
+          if [ ! -f "app/src/main/res/values/google_maps_api.xml" ]; then
+            mkdir -p app/src/main/res/values
+            cat <<'EOF' > app/src/main/res/values/google_maps_api.xml
           <resources>
-              <string name="google_maps_key" templateMergeStrategy="preserve" translatable="false">CI_PLACEHOLDER_KEY</string>
+              <string name="google_maps_key" templateMergeStrategy="preserve" translatable="false">CI_MOCK_MAPS_KEY_FOR_GRADLE_BUILD</string>
           </resources>
           EOF
           fi
-          chmod +x MobileApp/gradlew
 
-      - name: Run Test 3 & Generate Excel Report
-        run: node scripts/run-test-report.js --suite=3
+      - name: Build Android Debug APK & Run Unit Tests
+        working-directory: MobileApp
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon
 
-      - name: Upload Test 3 Excel Report
+      - name: Upload Android Debug APK
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test-3-android-mobile-excel-report
-          path: test-reports/test-3-android-mobile-report.xlsx
-          if-no-files-found: warn
+          name: android-debug-apk-${{ github.run_id }}-${{ github.sha }}
+          path: MobileApp/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
 
-  test-4-expo-mobile:
-    name: "Test 4: MobileApp Expo React Native & Bundle"
+      - name: Upload Backend Build Log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: build-logs-${{ github.run_id }}-${{ github.sha }}
+          path: backend-build-check.log
+          if-no-files-found: warn
+          retention-days: 14
+
+  selenium-e2e:
+    name: "3. Selenium Web E2E (312 Tests)"
+    needs: [build-verification]
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            WebApp/Backend/package-lock.json
+            Selenium Testing/package-lock.json
 
-      - name: Install MobileApp Expo dependencies
-        working-directory: MobileApp
-        run: npm ci || npm install
+      - name: Install dependencies & verify Chrome
+        run: |
+          npm --prefix WebApp/Backend ci
+          npm --prefix "Selenium Testing" ci
+          google-chrome --version
 
-      - name: Run Test 4 & Generate Excel Report
-        run: node scripts/run-test-report.js --suite=4
+      - name: Start CivicLens Backend & Run Selenium Suite
+        env:
+          HEADLESS: "true"
+          BASE_URL: "http://127.0.0.1:3000"
+          FIXER_TOKEN_SECRET: ${{ env.CI_FIXER_SECRET }}
+          CITIZEN_TOKEN_SECRET: ${{ env.CI_CITIZEN_SECRET }}
+        run: |
+          mkdir -p "Selenium Testing/logs" "Selenium Testing/screenshots"
+          node WebApp/Backend/server.js > "Selenium Testing/logs/backend.log" 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 25); do
+            if curl -sf http://127.0.0.1:3000/api/rates > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:3000/api/rates > /dev/null
+          set -o pipefail
+          node "Selenium Testing/run-all.js" | tee "Selenium Testing/logs/selenium-ci.log"
 
-      - name: Upload Test 4 Excel Report
+      - name: Standardize Selenium Report Filenames
+        if: always()
+        run: |
+          [ -f "Selenium Testing/reports/selenium-web-e2e-report.xlsx" ] && cp -f "Selenium Testing/reports/selenium-web-e2e-report.xlsx" "Selenium Testing/reports/Selenium_Test_Report.xlsx"
+          [ -f "Selenium Testing/reports/selenium-report.html" ] && cp -f "Selenium Testing/reports/selenium-report.html" "Selenium Testing/reports/Selenium_Test_Report.html"
+
+      - name: Upload Selenium Reports & Evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: test-4-expo-mobile-excel-report
-          path: test-reports/test-4-expo-mobile-report.xlsx
+          name: selenium-reports-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            Selenium Testing/reports/Selenium_Test_Report.xlsx
+            Selenium Testing/reports/Selenium_Test_Report.html
+            Selenium Testing/reports/selenium-results.json
+            Selenium Testing/logs/
+            Selenium Testing/screenshots/
           if-no-files-found: warn
+          retention-days: 30
 
-  bundle-all-excel-reports:
-    name: "Bundle All 4 Excel Test Reports"
-    needs: [test-1-backend-api, test-2-frontend-ai, test-3-android-mobile, test-4-expo-mobile]
-    if: always()
+  appium-android-e2e:
+    name: "4. Appium Native Android E2E (320 Tests)"
+    needs: [build-verification]
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - name: Download all 4 individual Excel reports
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Download Android Debug APK
         uses: actions/download-artifact@v8
         with:
-          path: all-excel-reports
-          merge-multiple: true
+          name: android-debug-apk-${{ github.run_id }}-${{ github.sha }}
+          path: downloaded-build
 
-      - name: Upload Combined All-4-Tests Excel Artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: all-4-test-excel-reports
-          path: all-excel-reports/*.xlsx
-          if-no-files-found: warn
+      - name: Prepare Debug APK path
+        run: |
+          mkdir -p MobileApp/app/build/outputs/apk/debug
+          APK_SRC=$(find downloaded-build -name "app-debug.apk" -type f | head -n 1)
+          if [ -z "$APK_SRC" ] || [ ! -s "$APK_SRC" ]; then
+            echo "ERROR: Android Debug APK (app-debug.apk) is missing or empty in downloaded-build/:"
+            ls -laR downloaded-build || true
+            exit 1
+          fi
+          cp -f "$APK_SRC" MobileApp/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh MobileApp/app/build/outputs/apk/debug/app-debug.apk
 
-  security-review:
-    name: "Security Review: SAST, Dependency & Live API Audit"
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-
-      - name: Setup Node.js 22
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
         uses: actions/setup-node@v5
         with:
-          node-version: "22"
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            WebApp/Backend/package-lock.json
+            Appium Testing/package-lock.json
 
-      - name: Install Backend Dependencies (Node.js)
-        if: hashFiles('WebApp/Backend/package.json') != ''
-        working-directory: WebApp/Backend
-        run: npm ci || npm install
-
-      - name: Run Semgrep SAST Scan
-        uses: semgrep/semgrep-action@v1
-        continue-on-error: true
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
         with:
-          config: p/security-audit p/nodejs p/owasp-top-ten
+          distribution: temurin
+          java-version: "21"
 
-      - name: Run Gitleaks Secret Scan
-        uses: gitleaks/gitleaks-action@v2
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Run Trivy Filesystem Vulnerability Scan
-        uses: aquasecurity/trivy-action@0.35.0
-        continue-on-error: true
-        with:
-          scan-type: fs
-          scan-ref: .
-          format: table
-          severity: CRITICAL,HIGH,MEDIUM
-
-      - name: Start Backend & Run Universal Security Audit
-        id: audit
-        continue-on-error: true
+      - name: Install Backend, Appium & UiAutomator2 dependencies
         run: |
-          if [ -f "WebApp/Backend/server.js" ]; then
-            node WebApp/Backend/server.js &
+          npm --prefix WebApp/Backend ci
+          npm --prefix "Appium Testing" ci
+          npx --prefix "Appium Testing" appium driver list --installed | grep -q uiautomator2 || npx --prefix "Appium Testing" appium driver install uiautomator2
+
+      - name: Enable & Verify KVM on Ubuntu Runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -la /dev/kvm
+
+      - name: Start Backend, Boot Android Emulator & Run Appium Suite
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: |
+            mkdir -p "Appium Testing/logs" "Appium Testing/screenshots"
+            adb devices -l
+            FIXER_TOKEN_SECRET="$CI_FIXER_SECRET" CITIZEN_TOKEN_SECRET="$CI_CITIZEN_SECRET" node WebApp/Backend/server.js > "Appium Testing/logs/backend.log" 2>&1 &
             SERVER_PID=$!
-            for i in $(seq 1 20); do
-              if curl -sf http://127.0.0.1:3000/api/rates > /dev/null; then
-                break
-              fi
+            for i in $(seq 1 25); do
+              if curl -sf http://127.0.0.1:3000/api/rates > /dev/null; then break; fi
               sleep 1
             done
-          fi
-          node scripts/security-audit.js --fail-on-critical
-          AUDIT_EXIT=$?
-          if [ -n "${SERVER_PID:-}" ]; then
+            curl -sf http://127.0.0.1:3000/api/rates > /dev/null
+            adb reverse tcp:3000 tcp:3000
+            npx --prefix "Appium Testing" appium --port 4723 --relaxed-security > "Appium Testing/logs/appium-server.log" 2>&1 &
+            APPIUM_PID=$!
+            for i in $(seq 1 25); do
+              if curl -sf http://127.0.0.1:4723/status > /dev/null; then break; fi
+              sleep 1
+            done
+            curl -sf http://127.0.0.1:4723/status > /dev/null
+            export BACKEND_URL="http://127.0.0.1:3000"
+            export DEVICE_BACKEND_URL="http://10.0.2.2:3000"
+            export AVD_NAME="pixel_6"
+            set -o pipefail
+            node "Appium Testing/run-all.js" | tee "Appium Testing/logs/appium-ci.log"
+            STATUS=$?
+            kill $APPIUM_PID || true
             kill $SERVER_PID || true
-          fi
-          echo "exit_code=$AUDIT_EXIT" >> $GITHUB_OUTPUT
-          exit $AUDIT_EXIT
+            exit $STATUS
 
-      - name: Upload Security Review & Excel Reports
+      - name: Upload Appium Reports & Evidence
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: civiclens-security-review-reports
-          path: Vulnerability Test Results/
+          name: appium-reports-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            Appium Testing/reports/Appium_Test_Report.xlsx
+            Appium Testing/reports/Appium_Test_Report.html
+            Appium Testing/reports/appium-results.json
+            Appium Testing/logs/
+            Appium Testing/screenshots/
           if-no-files-found: warn
+          retention-days: 30
+
+  k6-load-test:
+    name: "5. k6 Load & Performance (100 VUs / 60s)"
+    needs: [build-verification]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            WebApp/Backend/package-lock.json
+            Load Testing/package-lock.json
+
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: "2.4.0"
+
+      - name: Verify k6 & Install Backend / Load Testing dependencies
+        run: |
+          k6 version
+          npm --prefix WebApp/Backend ci
+          npm --prefix "Load Testing" ci
+
+      - name: Start Backend, Run 100-VU k6 Load Test & Enforce 6 Thresholds
+        env:
+          BASE_URL: "http://127.0.0.1:3000"
+          FIXER_TOKEN_SECRET: ${{ env.CI_FIXER_SECRET }}
+          CITIZEN_TOKEN_SECRET: ${{ env.CI_CITIZEN_SECRET }}
+        run: |
+          mkdir -p "Load Testing/logs"
+          node WebApp/Backend/server.js > "Load Testing/logs/backend.log" 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 25); do
+            if curl -sf http://127.0.0.1:3000/api/rates > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:3000/api/rates > /dev/null
+          set -o pipefail
+          node "Load Testing/run-load-test.js" | tee "Load Testing/logs/load-ci.log"
+          node scripts/ci-report-helper.js --check-k6
+
+      - name: Upload Load Test Reports & Evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: load-reports-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            Load Testing/reports/Load_Test_Report.xlsx
+            Load Testing/reports/Load_Test_Report.html
+            Load Testing/reports/load-test-results.json
+            Load Testing/reports/k6-summary.json
+            Load Testing/reports/LOAD_TEST_FINAL_REPORT.md
+            Load Testing/logs/k6-console.log
+            Load Testing/logs/k6-raw.json
+            Load Testing/logs/load-ci.log
+            Load Testing/logs/backend.log
+          if-no-files-found: warn
+          retention-days: 30
+
+  security-audit:
+    name: "6. Security Assessment (335 DAST + 10 SAST)"
+    needs: [build-verification]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            WebApp/Backend/package-lock.json
+            Load Testing/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm --prefix WebApp/Backend ci
+          npm --prefix "Load Testing" ci
+
+      - name: Start Backend & Run Security Audit
+        env:
+          FIXER_TOKEN_SECRET: ${{ env.CI_FIXER_SECRET }}
+          CITIZEN_TOKEN_SECRET: ${{ env.CI_CITIZEN_SECRET }}
+        run: |
+          mkdir -p "Vulnerability Testing"
+          node WebApp/Backend/server.js > "Vulnerability Testing/backend.log" 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          for i in $(seq 1 25); do
+            if curl -sf http://127.0.0.1:3000/api/rates > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:3000/api/rates > /dev/null
+          set -o pipefail
+          node scripts/security-audit.js --latest --evidence --fail-on-critical | tee "Vulnerability Testing/security-audit-ci.log"
+
+      - name: Generate Standardized Security Reports & Enforce Gates
+        if: always()
+        run: node scripts/ci-report-helper.js --security-html
+
+      - name: Upload Security Reports & Evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: security-reports-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            Vulnerability Testing/Vulnerability_Test_Report.xlsx
+            Vulnerability Testing/Vulnerability_Test_Report.html
+            Vulnerability Testing/security-ci-summary.json
+            Vulnerability Testing/security-audit-ci.log
+            Vulnerability Test Results/dast-evidence-latest.jsonl
+          if-no-files-found: warn
+          retention-days: 30
+
+  collect-and-bundle-reports:
+    name: "7. Consolidate FINAL REPORTS & Package ZIP"
+    needs: [selenium-e2e, appium-android-e2e, k6-load-test, security-audit]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download all 4 suite artifacts
+        uses: actions/download-artifact@v8
+        with:
+          path: ci-downloaded-artifacts
+
+      - name: Map downloaded reports & assemble FINAL REPORTS
+        run: |
+          mkdir -p "Selenium Testing/reports" "Appium Testing/reports" "Load Testing/reports" "Vulnerability Testing"
+          cp -f ci-downloaded-artifacts/selenium-reports-${{ github.run_id }}-${{ github.sha }}/Selenium_Test_Report.* "Selenium Testing/reports/" || true
+          cp -f ci-downloaded-artifacts/selenium-reports-${{ github.run_id }}-${{ github.sha }}/selenium-results.json "Selenium Testing/reports/" || true
+          cp -f ci-downloaded-artifacts/appium-reports-${{ github.run_id }}-${{ github.sha }}/Appium_Test_Report.* "Appium Testing/reports/" || true
+          cp -f ci-downloaded-artifacts/appium-reports-${{ github.run_id }}-${{ github.sha }}/appium-results.json "Appium Testing/reports/" || true
+          cp -f ci-downloaded-artifacts/load-reports-${{ github.run_id }}-${{ github.sha }}/Load_Test_Report.* "Load Testing/reports/" || true
+          cp -f ci-downloaded-artifacts/load-reports-${{ github.run_id }}-${{ github.sha }}/load-test-results.json "Load Testing/reports/" || true
+          cp -f ci-downloaded-artifacts/security-reports-${{ github.run_id }}-${{ github.sha }}/Vulnerability_Test_Report.* "Vulnerability Testing/" || true
+          cp -f ci-downloaded-artifacts/security-reports-${{ github.run_id }}-${{ github.sha }}/security-ci-summary.json "Vulnerability Testing/" || true
+          node scripts/ci-report-helper.js --bundle-final
+          zip -r FINAL_REPORTS.zip "FINAL REPORTS"
+          unzip -t FINAL_REPORTS.zip
+          ls -lh "FINAL REPORTS" FINAL_REPORTS.zip
+
+      - name: Upload FINAL_REPORTS Bundle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: FINAL_REPORTS-${{ github.run_id }}-${{ github.sha }}
+          path: |
+            FINAL REPORTS/
+            FINAL_REPORTS.zip
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Fail pipeline if any required suite failed
+        run: |
+          echo "selenium=${{ needs.selenium-e2e.result }} appium=${{ needs.appium-android-e2e.result }} k6=${{ needs.k6-load-test.result }} security=${{ needs.security-audit.result }}"
+          if [ "${{ needs.selenium-e2e.result }}" != "success" ] || [ "${{ needs.appium-android-e2e.result }}" != "success" ] || [ "${{ needs.k6-load-test.result }}" != "success" ] || [ "${{ needs.security-audit.result }}" != "success" ]; then
+            echo "One or more required CI test jobs failed."
+            exit 1
+          fi
