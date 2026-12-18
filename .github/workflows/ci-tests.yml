@@ -249,12 +249,13 @@ jobs:
             echo "ERROR: Expected Appium 2.19.0, found $APPIUM_VER"
             exit 1
           fi
-          if ! npx --prefix "Appium Testing" appium driver list --installed --json 2>/dev/null | grep -q '"version":"3.9.5"'; then
+          if ! npx --prefix "Appium Testing" appium driver list --installed 2>&1 | grep -q "uiautomator2@3.9.5"; then
             npx --prefix "Appium Testing" appium driver uninstall uiautomator2 >/dev/null 2>&1 || true
             npx --prefix "Appium Testing" appium driver install uiautomator2@3.9.5
           fi
-          npx --prefix "Appium Testing" appium driver list --installed
-          if ! npx --prefix "Appium Testing" appium driver list --installed --json 2>/dev/null | grep -q '"version":"3.9.5"'; then
+          DRIVER_LIST=$(npx --prefix "Appium Testing" appium driver list --installed 2>&1)
+          echo "$DRIVER_LIST"
+          if ! echo "$DRIVER_LIST" | grep -q "uiautomator2@3.9.5"; then
             echo "ERROR: Expected UiAutomator2 driver 3.9.5 is not installed."
             exit 1
           fi
