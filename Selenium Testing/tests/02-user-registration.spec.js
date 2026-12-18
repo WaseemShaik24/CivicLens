@@ -190,9 +190,13 @@ module.exports = async function runModule02({ runner, driver, ctx }) {
     expected: 'UI shows #authAlert error message on duplicate email',
     getDriver: () => driver,
     fn: async () => {
+      // Ensure email is registered in both Firebase Auth & backend before testing duplicate UI error
       await auth.openRegister();
       await auth.register('Dup User', ctx.citizenA.email, 'SelTestPass123!');
-      await driver.sleep(1000);
+      await driver.sleep(1500);
+      await auth.openRegister();
+      await auth.register('Dup User', ctx.citizenA.email, 'SelTestPass123!');
+      await driver.sleep(1500);
       const alert = await driver.executeScript('const el = document.getElementById("authAlert"); return el ? el.innerText.trim() : "";');
       assert.ok(alert.length > 0 || (await driver.getCurrentUrl()).includes('register.html'), 'Expected visible alert or stay on register.html');
     }
