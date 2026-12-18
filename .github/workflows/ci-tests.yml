@@ -239,11 +239,26 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Install Backend, Appium & UiAutomator2 dependencies
+      - name: Install Backend, Appium 2.19.0 & UiAutomator2 3.9.5
         run: |
           npm --prefix WebApp/Backend ci
           npm --prefix "Appium Testing" ci
-          npx --prefix "Appium Testing" appium driver list --installed | grep -q uiautomator2 || npx --prefix "Appium Testing" appium driver install uiautomator2
+          APPIUM_VER=$(npx --prefix "Appium Testing" appium --version | tr -d '\r')
+          echo "Installed Appium version: $APPIUM_VER"
+          if [ "$APPIUM_VER" != "2.19.0" ]; then
+            echo "ERROR: Expected Appium 2.19.0, found $APPIUM_VER"
+            exit 1
+          fi
+          if ! npx --prefix "Appium Testing" appium driver list --installed --json 2>/dev/null | grep -q '"version":"3.9.5"'; then
+            npx --prefix "Appium Testing" appium driver uninstall uiautomator2 >/dev/null 2>&1 || true
+            npx --prefix "Appium Testing" appium driver install uiautomator2@3.9.5
+          fi
+          npx --prefix "Appium Testing" appium driver list --installed
+          if ! npx --prefix "Appium Testing" appium driver list --installed --json 2>/dev/null | grep -q '"version":"3.9.5"'; then
+            echo "ERROR: Expected UiAutomator2 driver 3.9.5 is not installed."
+            exit 1
+          fi
+          npx --prefix "Appium Testing" appium driver doctor uiautomator2 || true
 
       - name: Enable & Verify KVM on Ubuntu Runner
         run: |
