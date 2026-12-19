@@ -81,12 +81,27 @@ export default function App() {
     if (!silent) setRefreshing(true);
     try {
       const email = citizenUser?.email ? encodeURIComponent(citizenUser.email) : '';
+      let profileAuthError = null;
       const [repRes, leadRes, anaRes, profRes] = await Promise.all([
         apiRequest('/api/reports').catch(() => []),
         apiRequest(`/api/community/leaderboard${email ? `?email=${email}` : ''}`).catch(() => ({ members: [] })),
         apiRequest('/api/analytics').catch(() => ({ riskZones: [] })),
-        email ? apiRequest(`/api/auth/profile?email=${email}`, { token: citizenUser?.citizenToken }).catch(() => null) : Promise.resolve(null),
+        email
+          ? apiRequest(`/api/auth/profile?email=${email}`, { token: citizenUser?.citizenToken }).catch((err) => {
+              profileAuthError = err;
+              return null;
+            })
+          : Promise.resolve(null),
       ]);
+
+      if (profileAuthError && /token|sign in|401|expired/i.test(String(profileAuthError.message || ''))) {
+        setCitizenUser(null);
+        setProfileData(null);
+        if (!silent) {
+          Alert.alert('Session Expired', 'Please sign in again to sync your Citizen profile.');
+        }
+        return;
+      }
 
       const list = Array.isArray(repRes) ? repRes : [];
       setReports(list);
@@ -110,13 +125,14 @@ export default function App() {
       setRiskZones(Array.isArray(anaRes?.riskZones) ? anaRes.riskZones : []);
 
       if (profRes) {
+        const p = profRes.profile || profRes;
         setProfileData(profRes);
-        setEditPhone(profRes.phone || '');
-        setEditWard(profRes.ward || '');
-        setEditBio(profRes.bio || '');
-        if (profRes.preferences) {
-          if (typeof profRes.preferences.pushAlerts === 'boolean') setPushAlerts(profRes.preferences.pushAlerts);
-          if (typeof profRes.preferences.lifecycleAlerts === 'boolean') setLifecycleAlerts(profRes.preferences.lifecycleAlerts);
+        setEditPhone(p.phone || '');
+        setEditWard(p.wardZone || p.ward || '');
+        setEditBio(p.bio || '');
+        if (p.preferences) {
+          if (typeof p.preferences.pushAlerts === 'boolean') setPushAlerts(p.preferences.pushAlerts);
+          if (typeof p.preferences.lifecycleAlerts === 'boolean') setLifecycleAlerts(p.preferences.lifecycleAlerts);
         }
       }
     } finally {
@@ -153,10 +169,11 @@ export default function App() {
     try {
       await apiRequest('/api/auth/profile', {
         method: 'PUT',
+        token: citizenUser?.citizenToken,
         body: {
           email: citizenUser?.email,
           phone: editPhone.trim(),
-          ward: editWard.trim(),
+          wardZone: editWard.trim(),
           bio: editBio.trim(),
           preferences: { pushAlerts, lifecycleAlerts },
         },
